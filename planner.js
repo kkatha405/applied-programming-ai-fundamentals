@@ -30,22 +30,30 @@ function formatHour(hour) {
 const todoForm = document.getElementById("todo-form");
 const todoInput = document.getElementById("todo-input");
 const todoDeadline = document.getElementById("todo-deadline");
+const todoDeadlineTime = document.getElementById("todo-deadline-time");
 const todoList = document.getElementById("todo-list");
 const todoCount = document.getElementById("todo-count");
 const todoClear = document.getElementById("todo-clear");
 
-// Aufgabe: { id, text, done, deadline: "JJJJ-MM-TT" | "", plan: { date, hour } | null }
+// Aufgabe: { id, text, done, deadline: "JJJJ-MM-TT" | "", deadlineTime: "HH:MM" | "",
+//            plan: { date, hour } | null }
 let todos = load("todos", []);
 
 function markDeadline(li, todo) {
-  const today = dateKey(new Date());
+  const now = new Date();
+  const today = dateKey(now);
+  const time = now.toTimeString().slice(0, 5);
   const open = Boolean(todo.deadline) && !todo.done;
-  li.classList.toggle("overdue", open && todo.deadline < today);
-  li.classList.toggle("due-today", open && todo.deadline === today);
+  // Ohne Uhrzeit gilt die Deadline bis zum Ende des Tages
+  const overdue =
+    open && (todo.deadline < today || (todo.deadline === today && Boolean(todo.deadlineTime) && todo.deadlineTime <= time));
+  li.classList.toggle("overdue", overdue);
+  li.classList.toggle("due-today", open && !overdue && todo.deadline === today);
   li.classList.toggle("no-deadline", !todo.deadline);
 }
 
 function renderTodos() {
+  const scrollTop = todoList.scrollTop;
   todoList.replaceChildren();
   for (const todo of todos) {
     const li = document.createElement("li");
@@ -64,23 +72,50 @@ function renderTodos() {
     text.className = "todo-text";
     text.textContent = todo.text;
 
-    // Zeile für die Deadline – lässt sich jederzeit ändern
-    const deadlineLabel = document.createElement("label");
-    deadlineLabel.className = "deadline";
+    // Zeile für die Deadline (Datum + Uhrzeit) – lässt sich jederzeit ändern
+    const deadlineRow = document.createElement("div");
+    deadlineRow.className = "deadline";
     const deadline = document.createElement("input");
     deadline.type = "date";
     deadline.value = todo.deadline || "";
-    deadline.addEventListener("change", () => {
+    deadline.setAttribute("aria-label", "Fällig am (Datum)");
+    const deadlineTime = document.createElement("input");
+    deadlineTime.type = "time";
+    deadlineTime.value = todo.deadlineTime || "";
+    deadlineTime.setAttribute("aria-label", "Fällig um (Uhrzeit)");
+
+    const storeDeadline = () => {
       todo.deadline = deadline.value;
+      todo.deadlineTime = deadlineTime.value;
       // Nur speichern und einfärben: Neuzeichnen würde die Eingabe unterbrechen
       save("todos", todos);
       markDeadline(li, todo);
+    };
+    deadline.addEventListener("change", () => {
+      // Ohne Datum ergibt eine Uhrzeit keinen Sinn
+      if (!deadline.value) deadlineTime.value = "";
+      storeDeadline();
     });
-    deadlineLabel.append("Fällig ", deadline);
+    deadlineTime.addEventListener("change", () => {
+      // Nur eine Uhrzeit angegeben: heute ist gemeint
+      if (deadlineTime.value && !deadline.value) deadline.value = dateKey(new Date());
+      storeDeadline();
+    });
+    // Ein Klick öffnet die Auswahl; tippen geht weiterhin
+    for (const field of [deadline, deadlineTime]) {
+      field.addEventListener("click", () => {
+        try {
+          field.showPicker();
+        } catch {
+          // Auswahl lässt sich nicht öffnen – Eingabe per Tastatur bleibt möglich
+        }
+      });
+    }
+    deadlineRow.append("Fällig ", deadline, deadlineTime);
 
     const body = document.createElement("div");
     body.className = "todo-body";
-    body.append(text, deadlineLabel);
+    body.append(text, deadlineRow);
 
     if (todo.plan) {
       const plan = document.createElement("div");
@@ -102,9 +137,16 @@ function renderTodos() {
     todoList.append(li);
   }
 
+  todoList.scrollTop = scrollTop;
+
   const open = todos.filter((todo) => !todo.done).length;
   todoCount.textContent = open > 0 ? `(${open})` : "";
   todoClear.hidden = !todos.some((todo) => todo.done);
+}
+
+function addTodo(text, fields) {
+  todos.push({ id: Date.now(), text, done: false, deadline: "", deadlineTime: "", plan: null, ...fields });
+  saveTodos();
 }
 
 function saveTodos() {
@@ -117,10 +159,13 @@ todoForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const text = todoInput.value.trim();
   if (!text) return;
-  todos.push({ id: Date.now(), text, done: false, deadline: todoDeadline.value, plan: null });
+  const deadlineTime = todoDeadlineTime.value;
+  // Nur eine Uhrzeit angegeben: heute ist gemeint
+  const deadline = todoDeadline.value || (deadlineTime ? dateKey(new Date()) : "");
   todoInput.value = "";
   todoDeadline.value = "";
-  saveTodos();
+  todoDeadlineTime.value = "";
+  addTodo(text, { deadline, deadlineTime });
 });
 
 todoClear.addEventListener("click", () => {
@@ -149,9 +194,11 @@ function renderCalendar() {
 
   const openTodos = todos.filter((todo) => !todo.done);
 
+  const scrollTop = calendarList.scrollTop;
   calendarList.replaceChildren();
   for (let hour = CALENDAR_START_HOUR; hour <= CALENDAR_END_HOUR; hour++) {
     const li = document.createElement("li");
+    li.dataset.hour = hour;
     li.classList.toggle("now", isToday && hour === now.getHours());
 
     const label = document.createElement("span");
@@ -190,11 +237,29 @@ function renderCalendar() {
       slot.append(entry);
     }
 
-    // Auswahlfeld, um eine offene Aufgabe in diese Stunde zu legen
+    // Eingabefeld, um eine neue Aufgabe direkt in diese Stunde zu schreiben
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "slot-input";
+    input.maxLength = 200;
+    input.placeholder = "Aufgabe eintragen …";
+    input.setAttribute("aria-label", `Aufgabe für ${formatHour(hour)} eintragen`);
+    input.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      const text = input.value.trim();
+      if (!text) return;
+      addTodo(text, { plan: { date: calendarDate, hour } });
+      // Nach dem Neuzeichnen im selben Feld weiterschreiben können
+      const next = calendarList.querySelector(`li[data-hour="${hour}"] .slot-input`);
+      if (next) next.focus();
+    });
+    slot.append(input);
+
+    // Auswahlfeld, um eine vorhandene offene Aufgabe in diese Stunde zu legen
     const candidates = openTodos.filter((todo) => !planned.includes(todo));
     const picker = document.createElement("select");
     picker.className = "slot-add";
-    picker.title = "Aufgabe einplanen";
+    picker.title = "Vorhandene Aufgabe einplanen";
     picker.append(new Option("+", ""));
     for (const todo of candidates) {
       picker.append(new Option(todo.text, todo.id));
@@ -210,6 +275,7 @@ function renderCalendar() {
     li.append(label, slot, picker);
     calendarList.append(li);
   }
+  calendarList.scrollTop = scrollTop;
 }
 
 function shiftCalendar(days) {
@@ -235,10 +301,14 @@ if (currentHourRow) {
   calendarList.scrollTop = currentHourRow.offsetTop - calendarList.offsetTop - 40;
 }
 
-// Markierung der aktuellen Stunde aktuell halten
+// Aktuelle Stunde und überfällige Aufgaben aktuell halten
+// (nicht, während gerade in der jeweiligen Liste getippt wird)
 setInterval(() => {
   if (!calendarList.contains(document.activeElement)) {
     renderCalendar();
+  }
+  if (!todoList.contains(document.activeElement)) {
+    renderTodos();
   }
 }, 60 * 1000);
 

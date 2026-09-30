@@ -7,8 +7,8 @@ Chrome-Erweiterung, die den neuen Tab ersetzt.
 1. **Naturbilder** – wechseln automatisch alle 30 Sekunden (oder per Klick auf „Bild wechseln“)
 2. **Spotify** – steuert die Spotify-App auf dem Computer: Playlist auswählen, Play/Pause, vor/zurück, Lautstärke
 3. **Timer** – 15 min, 30 min, 1 Std oder eine beliebige Zeit, mit Start, Pause und Zurücksetzen
-4. **To-do-Liste** – am rechten Rand, jede Aufgabe mit eigener Deadline-Zeile
-5. **Tagesplan** – Aufgaben über das „+“ einer Stunde einplanen, tageweise blättern
+4. **To-do-Liste** – am rechten Rand, jede Aufgabe mit eigener Deadline-Zeile (Datum und Uhrzeit)
+5. **Tagesplan** – Aufgaben direkt in eine Stunde schreiben oder über das „+“ eine vorhandene einplanen, tageweise blättern
 6. **Notizen** – Gedanken schnell ablegen (Enter speichert)
 
 Dazu eine Uhr mit Begrüßung und Datum. Aufgaben, Tagesplan und Notizen werden automatisch im Browser gespeichert.

@@ -135,6 +135,7 @@ textarea {
 input[type="text"],
 input[type="number"],
 input[type="date"],
+input[type="time"],
 select,
 textarea {
   background: rgba(255, 255, 255, 0.12);
@@ -147,12 +148,14 @@ textarea {
 input[type="text"]:focus,
 input[type="number"]:focus,
 input[type="date"]:focus,
+input[type="time"]:focus,
 select:focus,
 textarea:focus {
   border-color: var(--accent);
 }
 
-input[type="date"] {
+input[type="date"],
+input[type="time"] {
   color-scheme: dark;
 }
 
@@ -385,6 +388,25 @@ li.now .hour {
   color: var(--muted);
 }
 
+input.slot-input {
+  width: 100%;
+  background: none;
+  border: none;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  padding: 3px 2px;
+  font-size: 0.85rem;
+}
+
+input.slot-input:hover,
+input.slot-input:focus {
+  border-bottom-color: var(--accent);
+}
+
+input.slot-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
 .slot-add {
   appearance: none;
   -webkit-appearance: none;
@@ -535,11 +557,18 @@ li.now .hour {
   color: var(--muted);
 }
 
+.deadline-field span {
+  flex: none;
+}
+
 .deadline-field input {
-  flex: 1;
   min-width: 0;
-  padding: 5px 8px;
+  padding: 5px 6px;
   color: var(--text);
+}
+
+.deadline-field input[type="date"] {
+  flex: 1;
 }
 
 #todo-list li {
@@ -585,7 +614,8 @@ li.done .todo-text {
 .deadline {
   display: flex;
   align-items: center;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 2px 6px;
 }
 
 .deadline input {
@@ -594,6 +624,11 @@ li.done .todo-text {
   padding: 0;
   font-size: 0.8rem;
   cursor: pointer;
+}
+
+/* Platz sparen: die Auswahl öffnet sich per Klick auf das Feld */
+.deadline input::-webkit-calendar-picker-indicator {
+  display: none;
 }
 
 li.no-deadline .deadline {

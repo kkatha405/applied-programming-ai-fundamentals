@@ -95,10 +95,11 @@
         <form id="todo-form">
           <input type="text" id="todo-input" placeholder="Neue Aufgabe …" autocomplete="off" maxlength="200">
           <button class="btn primary" type="submit" aria-label="Hinzufügen">+</button>
-          <label class="deadline-field">
-            Fällig bis
-            <input type="date" id="todo-deadline">
-          </label>
+          <div class="deadline-field">
+            <span>Fällig am</span>
+            <input type="date" id="todo-deadline" aria-label="Fällig am (Datum)">
+            <input type="time" id="todo-deadline-time" aria-label="Fällig um (Uhrzeit)">
+          </div>
         </form>
         <ul id="todo-list"></ul>
         <button class="link" id="todo-clear">Erledigte löschen</button>
