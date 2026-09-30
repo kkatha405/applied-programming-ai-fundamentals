@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neuer Tab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Feature 1: Naturbilder (zwei Ebenen für die Überblendung) -->
+  <div class="bg" id="bg-a"></div>
+  <div class="bg" id="bg-b"></div>
+  <div class="shade"></div>
+
+  <main class="center">
+    <!-- Feature 5: Uhr und Begrüßung -->
+    <div class="clock" id="clock">00:00</div>
+    <div class="greeting" id="greeting"></div>
+
+    <!-- Feature 3: Timer -->
+    <section class="panel timer" aria-label="Timer">
+      <div class="timer-display" id="timer-display">25:00</div>
+      <div class="row">
+        <button class="chip" data-minutes="25">25 min</button>
+        <button class="chip" data-minutes="15">15 min</button>
+        <button class="chip" data-minutes="5">5 min</button>
+        <label class="minutes">
+          <input type="number" id="timer-minutes" min="1" max="600" value="25">
+          <span>min</span>
+        </label>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="timer-toggle">Start</button>
+        <button class="btn" id="timer-reset">Zurücksetzen</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Feature 2: Spotify (steuert die Spotify-App auf dem Computer) -->
+  <section class="panel music" aria-label="Spotify">
+    <h2>Spotify</h2>
+
+    <!-- Einmalige Einrichtung -->
+    <div class="spotify-setup" id="spotify-setup" hidden>
+      <p class="hint">Einmalig: Client-ID aus dem Spotify-Dashboard eintragen. Dort diese Redirect-URI hinterlegen:</p>
+      <code id="spotify-redirect" title="Klicken zum Kopieren"></code>
+      <input type="text" id="spotify-client-id" placeholder="Client-ID" autocomplete="off" spellcheck="false">
+      <button class="btn primary" id="spotify-connect">Mit Spotify verbinden</button>
+    </div>
+
+    <!-- Player -->
+    <div class="spotify-player" id="spotify-player" hidden>
+      <div class="track">
+        <img id="spotify-cover" alt="" hidden>
+        <div class="track-text">
+          <div class="track-title" id="spotify-title">Nichts wird abgespielt</div>
+          <div class="track-artist" id="spotify-artist"></div>
+        </div>
+      </div>
+      <select id="spotify-playlists" aria-label="Playlist auswählen">
+        <option value="">Playlist auswählen …</option>
+      </select>
+      <div class="row">
+        <button class="btn" id="spotify-prev" title="Zurück">⏮</button>
+        <button class="btn primary" id="spotify-toggle" title="Abspielen / Pause">▶</button>
+        <button class="btn" id="spotify-next" title="Weiter">⏭</button>
+        <input type="range" id="spotify-volume" min="0" max="100" step="1" value="60" aria-label="Lautstärke">
+      </div>
+      <button class="link" id="spotify-logout">Verbindung trennen</button>
+    </div>
+
+    <p class="hint" id="spotify-status" hidden></p>
+  </section>
+
+  <!-- Feature 4: To-do-Liste -->
+  <aside class="panel todo" aria-label="To-do-Liste">
+    <h2>To-do <span class="count" id="todo-count"></span></h2>
+    <form id="todo-form">
+      <input type="text" id="todo-input" placeholder="Neue Aufgabe …" autocomplete="off" maxlength="200">
+      <button class="btn primary" type="submit" aria-label="Hinzufügen">+</button>
+    </form>
+    <ul id="todo-list"></ul>
+    <button class="link" id="todo-clear">Erledigte löschen</button>
+  </aside>
+
+  <button class="btn next-image" id="bg-next" title="Nächstes Bild">↻ Bild wechseln</button>
+
+  <script src="script.js"></script>
+  <script src="spotify.js"></script>
+</body>
+</html>
