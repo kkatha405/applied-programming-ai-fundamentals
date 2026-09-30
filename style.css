@@ -10,6 +10,8 @@
   --text: #ffffff;
   --muted: rgba(255, 255, 255, 0.7);
   --accent: #6ee7b7;
+  --warn: #fcd34d;
+  --danger: #fca5a5;
 }
 
 html,
@@ -45,6 +47,24 @@ body {
   background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.5));
 }
 
+/* ---------- Aufteilung: links | Mitte | rechts ---------- */
+
+.layout {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) 320px;
+  gap: 24px;
+  padding: 24px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+}
+
 /* ---------- Bausteine ---------- */
 
 .panel {
@@ -75,7 +95,8 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -113,7 +134,9 @@ select {
 
 input[type="text"],
 input[type="number"],
-select {
+input[type="date"],
+select,
+textarea {
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid var(--glass-border);
   border-radius: 10px;
@@ -123,11 +146,18 @@ select {
 
 input[type="text"]:focus,
 input[type="number"]:focus,
-select:focus {
+input[type="date"]:focus,
+select:focus,
+textarea:focus {
   border-color: var(--accent);
 }
 
-input::placeholder {
+input[type="date"] {
+  color-scheme: dark;
+}
+
+input::placeholder,
+textarea::placeholder {
   color: var(--muted);
 }
 
@@ -137,34 +167,88 @@ select optgroup {
   background: #fff;
 }
 
+.hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.link {
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-decoration: underline;
+  align-self: flex-start;
+}
+
+.link:hover {
+  color: var(--text);
+}
+
+.delete {
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+  opacity: 0;
+}
+
+li:hover > .delete,
+.entry:hover > .delete,
+.delete:focus {
+  opacity: 1;
+}
+
+.delete:hover {
+  color: var(--danger);
+}
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Listen in den Feldern scrollen für sich */
+#calendar-list,
+#todo-list,
+#note-list {
+  list-style: none;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
 /* ---------- Mitte: Uhr + Timer ---------- */
 
 .center {
-  position: fixed;
-  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  pointer-events: none;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
 }
 
-.center > * {
-  pointer-events: auto;
-}
-
 .clock {
-  font-size: clamp(4rem, 12vw, 9rem);
+  font-size: clamp(4rem, 11vw, 9rem);
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .greeting {
-  font-size: clamp(1.1rem, 2.4vw, 1.8rem);
+  font-size: clamp(1.1rem, 2.2vw, 1.8rem);
   margin-bottom: 24px;
+  text-align: center;
 }
 
 .timer {
@@ -207,13 +291,124 @@ select optgroup {
   color: var(--text);
 }
 
-/* ---------- Musik (unten links) ---------- */
+/* ---------- Links: Bild wechseln, Tagesplan, Spotify ---------- */
+
+.next-image {
+  align-self: flex-start;
+  font-size: 0.85rem;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.calendar {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.calendar-nav .btn {
+  padding: 2px 12px;
+}
+
+.calendar-date {
+  flex: 1;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#calendar-list li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 26px;
+  gap: 6px;
+  align-items: start;
+  padding: 6px 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  min-height: 38px;
+}
+
+#calendar-list li.now {
+  background: rgba(110, 231, 183, 0.14);
+  border-radius: 8px;
+}
+
+.hour {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  padding-top: 4px;
+}
+
+li.now .hour {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 4px 6px;
+  font-size: 0.85rem;
+}
+
+.entry input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+}
+
+.entry span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.entry.done span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.slot-add {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.slot-add:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.slot-add:disabled {
+  visibility: hidden;
+}
 
 .music {
-  position: fixed;
-  left: 24px;
-  bottom: 24px;
-  width: 300px;
+  flex: none;
 }
 
 .spotify-setup,
@@ -243,14 +438,12 @@ select optgroup {
   accent-color: var(--accent);
 }
 
-.hint {
-  font-size: 0.8rem;
-  color: var(--muted);
-  line-height: 1.4;
-}
-
 #spotify-status {
   margin-top: 10px;
+}
+
+.music h2 + #spotify-status {
+  margin-top: 0;
 }
 
 #spotify-redirect {
@@ -295,20 +488,26 @@ select optgroup {
   color: var(--muted);
 }
 
-/* ---------- To-do (rechter Rand) ---------- */
+/* ---------- Rechts: To-do + Notizen ---------- */
 
-.todo {
-  position: fixed;
-  top: 24px;
-  right: 24px;
-  bottom: 24px;
-  width: 300px;
+.todo,
+.notes {
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.todo h2 {
+.todo {
+  flex: 3;
+}
+
+.notes {
+  flex: 2;
+}
+
+.todo h2,
+.notes h2 {
   margin-bottom: 0;
 }
 
@@ -317,26 +516,30 @@ select optgroup {
 }
 
 #todo-form {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
 }
 
-#todo-input {
-  flex: 1;
-  min-width: 0;
-}
-
-#todo-form .btn {
+#todo-form .btn,
+#note-form .btn {
   padding: 8px 14px;
 }
 
-#todo-list {
-  list-style: none;
-  flex: 1;
-  overflow-y: auto;
+.deadline-field {
+  grid-column: 1 / -1;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.deadline-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  color: var(--text);
 }
 
 #todo-list li {
@@ -347,75 +550,120 @@ select optgroup {
   border-radius: 10px;
 }
 
-#todo-list li:hover {
+#todo-list li:hover,
+#note-list li:hover {
   background: rgba(255, 255, 255, 0.1);
 }
 
-#todo-list input[type="checkbox"] {
+#todo-list li > input[type="checkbox"] {
   margin-top: 3px;
-  width: 16px;
-  height: 16px;
-  accent-color: var(--accent);
-  cursor: pointer;
 }
 
-#todo-list span {
+.todo-body {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.todo-text {
   overflow-wrap: anywhere;
 }
 
-#todo-list li.done span {
+li.done .todo-text {
   text-decoration: line-through;
   color: var(--muted);
 }
 
-#todo-list .delete {
-  border: none;
-  background: none;
-  cursor: pointer;
+.deadline,
+.plan {
+  font-size: 0.8rem;
   color: var(--muted);
-  font-size: 1.1rem;
-  line-height: 1;
-  opacity: 0;
 }
 
-#todo-list li:hover .delete,
-#todo-list .delete:focus {
-  opacity: 1;
+.deadline {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
-#todo-list .delete:hover {
-  color: #fca5a5;
-}
-
-.link {
-  border: none;
+.deadline input {
   background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.8rem;
   cursor: pointer;
+}
+
+li.no-deadline .deadline {
+  opacity: 0.55;
+}
+
+li.due-today .deadline {
+  color: var(--warn);
+}
+
+li.overdue .deadline {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+#note-form {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+#note-input {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+}
+
+#note-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 10px;
+}
+
+.note-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.note-body p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note-body time {
+  font-size: 0.75rem;
   color: var(--muted);
-  font-size: 0.85rem;
-  text-decoration: underline;
-  align-self: flex-start;
 }
 
-.link:hover {
-  color: var(--text);
-}
+/* ---------- Schmale Fenster: alles untereinander, Seite scrollt ---------- */
 
-/* ---------- Bild wechseln (oben links) ---------- */
+@media (max-width: 1100px) {
+  body {
+    overflow: auto;
+  }
 
-.next-image {
-  position: fixed;
-  top: 24px;
-  left: 24px;
-  font-size: 0.85rem;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
+  .layout {
+    position: static;
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-/* Die Mitte rückt nach links, damit die To-do-Liste nichts verdeckt */
-@media (min-width: 900px) {
   .center {
-    right: 324px;
+    order: -1;
+    padding: 24px 0;
+  }
+
+  #calendar-list,
+  #todo-list,
+  #note-list {
+    max-height: 320px;
   }
 }
