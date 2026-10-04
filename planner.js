@@ -1,5 +1,5 @@
 /* ============================================================
-   To-do-Liste, Tagesplan und Notizen
+   To-do-Liste und Notizen
    (nutzt load/save aus script.js)
    ============================================================ */
 
@@ -8,19 +8,6 @@ function dateKey(date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
-}
-
-function parseDateKey(key) {
-  const [year, month, day] = key.split("-").map(Number);
-  return new Date(year, month - 1, day);
-}
-
-function formatDay(key) {
-  return parseDateKey(key).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
-}
-
-function formatHour(hour) {
-  return `${String(hour).padStart(2, "0")}:00`;
 }
 
 /* ============================================================
@@ -35,8 +22,7 @@ const todoList = document.getElementById("todo-list");
 const todoCount = document.getElementById("todo-count");
 const todoClear = document.getElementById("todo-clear");
 
-// Aufgabe: { id, text, done, deadline: "JJJJ-MM-TT" | "", deadlineTime: "HH:MM" | "",
-//            plan: { date, hour } | null }
+// Aufgabe: { id, text, done, deadline: "JJJJ-MM-TT" | "", deadlineTime: "HH:MM" | "" }
 let todos = load("todos", []);
 
 function markDeadline(li, todo) {
@@ -117,13 +103,6 @@ function renderTodos() {
     body.className = "todo-body";
     body.append(text, deadlineRow);
 
-    if (todo.plan) {
-      const plan = document.createElement("div");
-      plan.className = "plan";
-      plan.textContent = `Geplant: ${formatDay(todo.plan.date)}, ${formatHour(todo.plan.hour)}`;
-      body.append(plan);
-    }
-
     const remove = document.createElement("button");
     remove.className = "delete";
     remove.textContent = "✕";
@@ -144,15 +123,9 @@ function renderTodos() {
   todoClear.hidden = !todos.some((todo) => todo.done);
 }
 
-function addTodo(text, fields) {
-  todos.push({ id: Date.now(), text, done: false, deadline: "", deadlineTime: "", plan: null, ...fields });
-  saveTodos();
-}
-
 function saveTodos() {
   save("todos", todos);
   renderTodos();
-  renderCalendar();
 }
 
 todoForm.addEventListener("submit", (event) => {
@@ -165,7 +138,8 @@ todoForm.addEventListener("submit", (event) => {
   todoInput.value = "";
   todoDeadline.value = "";
   todoDeadlineTime.value = "";
-  addTodo(text, { deadline, deadlineTime });
+  todos.push({ id: Date.now(), text, done: false, deadline, deadlineTime });
+  saveTodos();
 });
 
 todoClear.addEventListener("click", () => {
@@ -173,147 +147,17 @@ todoClear.addEventListener("click", () => {
   saveTodos();
 });
 
-/* ============================================================
-   5. Tagesplan: wann wird welche Aufgabe erledigt
-   ============================================================ */
-
-const CALENDAR_START_HOUR = 6;
-const CALENDAR_END_HOUR = 22;
-
-const calendarList = document.getElementById("calendar-list");
-const calendarDateButton = document.getElementById("calendar-date");
-const calendarPrev = document.getElementById("calendar-prev");
-const calendarNext = document.getElementById("calendar-next");
-
-let calendarDate = dateKey(new Date());
-
-function renderCalendar() {
-  const now = new Date();
-  const isToday = calendarDate === dateKey(now);
-  calendarDateButton.textContent = isToday ? `Heute · ${formatDay(calendarDate)}` : formatDay(calendarDate);
-
-  const openTodos = todos.filter((todo) => !todo.done);
-
-  const scrollTop = calendarList.scrollTop;
-  calendarList.replaceChildren();
-  for (let hour = CALENDAR_START_HOUR; hour <= CALENDAR_END_HOUR; hour++) {
-    const li = document.createElement("li");
-    li.dataset.hour = hour;
-    li.classList.toggle("now", isToday && hour === now.getHours());
-
-    const label = document.createElement("span");
-    label.className = "hour";
-    label.textContent = formatHour(hour);
-
-    const slot = document.createElement("div");
-    slot.className = "slot";
-    const planned = todos.filter((todo) => todo.plan && todo.plan.date === calendarDate && todo.plan.hour === hour);
-    for (const todo of planned) {
-      const entry = document.createElement("div");
-      entry.className = "entry";
-      entry.classList.toggle("done", todo.done);
-
-      const checkbox = document.createElement("input");
-      checkbox.type = "checkbox";
-      checkbox.checked = todo.done;
-      checkbox.addEventListener("change", () => {
-        todo.done = checkbox.checked;
-        saveTodos();
-      });
-
-      const text = document.createElement("span");
-      text.textContent = todo.text;
-
-      const unplan = document.createElement("button");
-      unplan.className = "delete";
-      unplan.textContent = "✕";
-      unplan.title = "Aus dem Tagesplan nehmen";
-      unplan.addEventListener("click", () => {
-        todo.plan = null;
-        saveTodos();
-      });
-
-      entry.append(checkbox, text, unplan);
-      slot.append(entry);
-    }
-
-    // Eingabefeld, um eine neue Aufgabe direkt in diese Stunde zu schreiben
-    const input = document.createElement("input");
-    input.type = "text";
-    input.className = "slot-input";
-    input.maxLength = 200;
-    input.placeholder = "Aufgabe eintragen …";
-    input.setAttribute("aria-label", `Aufgabe für ${formatHour(hour)} eintragen`);
-    input.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter") return;
-      const text = input.value.trim();
-      if (!text) return;
-      addTodo(text, { plan: { date: calendarDate, hour } });
-      // Nach dem Neuzeichnen im selben Feld weiterschreiben können
-      const next = calendarList.querySelector(`li[data-hour="${hour}"] .slot-input`);
-      if (next) next.focus();
-    });
-    slot.append(input);
-
-    // Auswahlfeld, um eine vorhandene offene Aufgabe in diese Stunde zu legen
-    const candidates = openTodos.filter((todo) => !planned.includes(todo));
-    const picker = document.createElement("select");
-    picker.className = "slot-add";
-    picker.title = "Vorhandene Aufgabe einplanen";
-    picker.append(new Option("+", ""));
-    for (const todo of candidates) {
-      picker.append(new Option(todo.text, todo.id));
-    }
-    picker.disabled = candidates.length === 0;
-    picker.addEventListener("change", () => {
-      const todo = todos.find((item) => String(item.id) === picker.value);
-      if (!todo) return;
-      todo.plan = { date: calendarDate, hour };
-      saveTodos();
-    });
-
-    li.append(label, slot, picker);
-    calendarList.append(li);
-  }
-  calendarList.scrollTop = scrollTop;
-}
-
-function shiftCalendar(days) {
-  const date = parseDateKey(calendarDate);
-  date.setDate(date.getDate() + days);
-  calendarDate = dateKey(date);
-  renderCalendar();
-}
-
-calendarPrev.addEventListener("click", () => shiftCalendar(-1));
-calendarNext.addEventListener("click", () => shiftCalendar(1));
-calendarDateButton.addEventListener("click", () => {
-  calendarDate = dateKey(new Date());
-  renderCalendar();
-});
-
 renderTodos();
-renderCalendar();
 
-// Beim Öffnen direkt zur aktuellen Stunde scrollen
-const currentHourRow = calendarList.querySelector(".now");
-if (currentHourRow) {
-  calendarList.scrollTop = currentHourRow.offsetTop - calendarList.offsetTop - 40;
-}
-
-// Aktuelle Stunde und überfällige Aufgaben aktuell halten
-// (nicht, während gerade in der jeweiligen Liste getippt wird)
+// Überfällige Aufgaben aktuell halten (nicht, während gerade getippt wird)
 setInterval(() => {
-  if (!calendarList.contains(document.activeElement)) {
-    renderCalendar();
-  }
   if (!todoList.contains(document.activeElement)) {
     renderTodos();
   }
 }, 60 * 1000);
 
 /* ============================================================
-   6. Notizen: Gedanken schnell ablegen
+   5. Notizen: Gedanken schnell ablegen
    ============================================================ */
 
 const noteForm = document.getElementById("note-form");
@@ -390,7 +234,6 @@ window.addEventListener("storage", (event) => {
   if (event.key === "todos") {
     todos = load("todos", []);
     renderTodos();
-    renderCalendar();
   }
   if (event.key === "notes") {
     notes = load("notes", []);

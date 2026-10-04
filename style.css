@@ -201,7 +201,6 @@ select optgroup {
 }
 
 li:hover > .delete,
-.entry:hover > .delete,
 .delete:focus {
   opacity: 1;
 }
@@ -219,7 +218,6 @@ input[type="checkbox"] {
 }
 
 /* Listen in den Feldern scrollen für sich */
-#calendar-list,
 #todo-list,
 #note-list {
   list-style: none;
@@ -230,7 +228,7 @@ input[type="checkbox"] {
   scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
 }
 
-/* ---------- Mitte: Uhr + Timer ---------- */
+/* ---------- Mitte: Uhr + Google-Suche ---------- */
 
 .center {
   display: flex;
@@ -254,12 +252,65 @@ input[type="checkbox"] {
   text-align: center;
 }
 
+.search {
+  position: relative;
+  width: min(100%, 560px);
+  text-shadow: none;
+}
+
+.search-icon {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  pointer-events: none;
+  /* Über dem Eingabefeld, das wegen des Weichzeichners eine eigene Ebene bildet */
+  z-index: 1;
+}
+
+.search input {
+  width: 100%;
+  padding: 15px 22px 15px 52px;
+  font-size: 1.05rem;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  outline: none;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+.search input:focus {
+  border-color: var(--accent);
+  background: rgba(20, 24, 28, 0.6);
+}
+
+.search input::placeholder {
+  color: var(--muted);
+}
+
+.search input::-webkit-search-cancel-button {
+  filter: invert(1);
+  cursor: pointer;
+}
+
+/* ---------- Links: Bild wechseln, Timer, Spotify ---------- */
+
 .timer {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-width: 320px;
-  text-shadow: none;
+}
+
+.timer h2 {
+  margin-bottom: 0;
 }
 
 .timer-display {
@@ -294,8 +345,6 @@ input[type="checkbox"] {
   color: var(--text);
 }
 
-/* ---------- Links: Bild wechseln, Tagesplan, Spotify ---------- */
-
 .next-image {
   align-self: flex-start;
   font-size: 0.85rem;
@@ -303,134 +352,10 @@ input[type="checkbox"] {
   -webkit-backdrop-filter: blur(14px);
 }
 
-.calendar {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.calendar-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.calendar-nav .btn {
-  padding: 2px 12px;
-}
-
-.calendar-date {
-  flex: 1;
-  border: none;
-  background: none;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-#calendar-list li {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 26px;
-  gap: 6px;
-  align-items: start;
-  padding: 6px 4px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  min-height: 38px;
-}
-
-#calendar-list li.now {
-  background: rgba(110, 231, 183, 0.14);
-  border-radius: 8px;
-}
-
-.hour {
-  font-size: 0.8rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  padding-top: 4px;
-}
-
-li.now .hour {
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.slot {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.entry {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 8px;
-  padding: 4px 6px;
-  font-size: 0.85rem;
-}
-
-.entry input[type="checkbox"] {
-  width: 14px;
-  height: 14px;
-  margin-top: 2px;
-}
-
-.entry span {
-  flex: 1;
-  overflow-wrap: anywhere;
-}
-
-.entry.done span {
-  text-decoration: line-through;
-  color: var(--muted);
-}
-
-input.slot-input {
-  width: 100%;
-  background: none;
-  border: none;
-  border-bottom: 1px solid transparent;
-  border-radius: 0;
-  padding: 3px 2px;
-  font-size: 0.85rem;
-}
-
-input.slot-input:hover,
-input.slot-input:focus {
-  border-bottom-color: var(--accent);
-}
-
-input.slot-input::placeholder {
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.slot-add {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border-radius: 50%;
-  text-align: center;
-  text-align-last: center;
-  cursor: pointer;
-  color: var(--muted);
-}
-
-.slot-add:hover {
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.22);
-}
-
-.slot-add:disabled {
-  visibility: hidden;
-}
-
+/* Spotify bleibt unten links */
 .music {
   flex: none;
+  margin-top: auto;
 }
 
 .spotify-setup,
@@ -605,8 +530,7 @@ li.done .todo-text {
   color: var(--muted);
 }
 
-.deadline,
-.plan {
+.deadline {
   font-size: 0.8rem;
   color: var(--muted);
 }
@@ -696,7 +620,6 @@ li.overdue .deadline {
     padding: 24px 0;
   }
 
-  #calendar-list,
   #todo-list,
   #note-list {
     max-height: 320px;

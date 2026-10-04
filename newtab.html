@@ -16,15 +16,23 @@
     <div class="column">
       <button class="btn next-image" id="bg-next" title="Nächstes Bild">↻ Bild wechseln</button>
 
-      <!-- Feature 5: Tagesplan -->
-      <section class="panel calendar" aria-label="Tagesplan">
-        <h2>Tagesplan</h2>
-        <div class="calendar-nav">
-          <button class="btn" id="calendar-prev" title="Vorheriger Tag">‹</button>
-          <button class="calendar-date" id="calendar-date" title="Zu heute springen"></button>
-          <button class="btn" id="calendar-next" title="Nächster Tag">›</button>
+      <!-- Feature 3: Timer -->
+      <section class="panel timer" aria-label="Timer">
+        <h2>Timer</h2>
+        <div class="timer-display" id="timer-display">30:00</div>
+        <div class="row">
+          <button class="chip" data-minutes="15">15 min</button>
+          <button class="chip" data-minutes="30">30 min</button>
+          <button class="chip" data-minutes="60">1 Std</button>
+          <label class="minutes">
+            <input type="number" id="timer-minutes" min="1" max="600" value="30">
+            <span>min</span>
+          </label>
         </div>
-        <ul id="calendar-list"></ul>
+        <div class="row">
+          <button class="btn primary" id="timer-toggle">Start</button>
+          <button class="btn" id="timer-reset">Zurücksetzen</button>
+        </div>
       </section>
 
       <!-- Feature 2: Spotify (steuert die Spotify-App auf dem Computer) -->
@@ -69,23 +77,14 @@
       <div class="clock" id="clock">00:00</div>
       <div class="greeting" id="greeting"></div>
 
-      <!-- Feature 3: Timer -->
-      <section class="panel timer" aria-label="Timer">
-        <div class="timer-display" id="timer-display">30:00</div>
-        <div class="row">
-          <button class="chip" data-minutes="15">15 min</button>
-          <button class="chip" data-minutes="30">30 min</button>
-          <button class="chip" data-minutes="60">1 Std</button>
-          <label class="minutes">
-            <input type="number" id="timer-minutes" min="1" max="600" value="30">
-            <span>min</span>
-          </label>
-        </div>
-        <div class="row">
-          <button class="btn primary" id="timer-toggle">Start</button>
-          <button class="btn" id="timer-reset">Zurücksetzen</button>
-        </div>
-      </section>
+      <!-- Google-Suche -->
+      <form class="search" action="https://www.google.com/search" method="get" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+        </svg>
+        <input type="search" name="q" id="search-input" placeholder="Mit Google suchen …" autocomplete="off" aria-label="Mit Google suchen">
+      </form>
     </main>
 
     <div class="column">
