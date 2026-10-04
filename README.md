@@ -5,10 +5,13 @@ Chrome-Erweiterung, die den neuen Tab ersetzt.
 ## Features
 
 1. **Naturbilder** – wechseln automatisch alle 30 Sekunden (oder per Klick auf „Bild wechseln“)
-2. **Spotify** – steuert die Spotify-App auf dem Computer: Playlist auswählen, Play/Pause, vor/zurück, Lautstärke
-3. **Timer** – frei einstellbar, mit Start, Pause und Zurücksetzen
-4. **To-do-Liste** – am rechten Rand, wird automatisch gespeichert
-5. **Uhr** – mit Begrüßung und Datum
+2. **Google-Suche** – in der Mitte unter der Uhr, Enter sucht direkt bei Google
+3. **Timer** – links, 15 min, 30 min, 1 Std oder eine beliebige Zeit, mit Start, Pause und Zurücksetzen
+4. **Spotify** – unten links, steuert die Spotify-App auf dem Computer: Playlist auswählen, Play/Pause, vor/zurück, Lautstärke
+5. **To-do-Liste** – rechts, jede Aufgabe mit eigener Deadline-Zeile (Datum und Uhrzeit)
+6. **Notizen** – rechts unten, Gedanken schnell ablegen (Enter speichert)
+
+Dazu eine Uhr mit Begrüßung und Datum. Aufgaben und Notizen werden automatisch im Browser gespeichert.
 
 ## Installation
 
@@ -37,3 +40,4 @@ Die Redirect-URI hängt vom Speicherort des Ordners ab. Wird der Ordner verschob
 
 - Bilder und Wechselintervall: `IMAGES` und `IMAGE_INTERVAL_SECONDS` in `script.js`
 - Spotify-Anbindung: `spotify.js`
+- To-do-Liste und Notizen: `planner.js`

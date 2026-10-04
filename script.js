@@ -83,7 +83,7 @@ const timerMinutes = document.getElementById("timer-minutes");
 const timerToggle = document.getElementById("timer-toggle");
 const timerReset = document.getElementById("timer-reset");
 
-const TIMER_DEFAULT = { duration: 25 * 60, remaining: 25 * 60, endAt: null };
+const TIMER_DEFAULT = { duration: 30 * 60, remaining: 30 * 60, endAt: null };
 
 // endAt = Zeitpunkt, an dem der Timer abläuft (null = pausiert).
 // Dadurch läuft der Timer weiter, auch wenn der Tab geschlossen wird.
@@ -170,75 +170,7 @@ renderTimer();
 setInterval(tickTimer, 250);
 
 /* ============================================================
-   4. To-do-Liste
-   ============================================================ */
-
-const todoForm = document.getElementById("todo-form");
-const todoInput = document.getElementById("todo-input");
-const todoList = document.getElementById("todo-list");
-const todoCount = document.getElementById("todo-count");
-const todoClear = document.getElementById("todo-clear");
-
-let todos = load("todos", []);
-
-function renderTodos() {
-  todoList.replaceChildren();
-  for (const todo of todos) {
-    const li = document.createElement("li");
-    li.classList.toggle("done", todo.done);
-
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = todo.done;
-    checkbox.addEventListener("change", () => {
-      todo.done = checkbox.checked;
-      saveTodos();
-    });
-
-    const text = document.createElement("span");
-    text.textContent = todo.text;
-
-    const remove = document.createElement("button");
-    remove.className = "delete";
-    remove.textContent = "✕";
-    remove.title = "Löschen";
-    remove.addEventListener("click", () => {
-      todos = todos.filter((item) => item.id !== todo.id);
-      saveTodos();
-    });
-
-    li.append(checkbox, text, remove);
-    todoList.append(li);
-  }
-
-  const open = todos.filter((todo) => !todo.done).length;
-  todoCount.textContent = open > 0 ? `(${open})` : "";
-  todoClear.hidden = !todos.some((todo) => todo.done);
-}
-
-function saveTodos() {
-  save("todos", todos);
-  renderTodos();
-}
-
-todoForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const text = todoInput.value.trim();
-  if (!text) return;
-  todos.push({ id: Date.now(), text, done: false });
-  todoInput.value = "";
-  saveTodos();
-});
-
-todoClear.addEventListener("click", () => {
-  todos = todos.filter((todo) => !todo.done);
-  saveTodos();
-});
-
-renderTodos();
-
-/* ============================================================
-   5. Uhr und Begrüßung
+   Uhr und Begrüßung
    ============================================================ */
 
 const clock = document.getElementById("clock");
@@ -262,10 +194,6 @@ setInterval(renderClock, 1000);
    ============================================================ */
 
 window.addEventListener("storage", (event) => {
-  if (event.key === "todos") {
-    todos = load("todos", []);
-    renderTodos();
-  }
   if (event.key === "timer") {
     timer = load("timer", TIMER_DEFAULT);
     timerMinutes.value = Math.round(timer.duration / 60);
