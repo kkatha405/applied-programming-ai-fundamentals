@@ -13,8 +13,8 @@ from db import get_client
 from scraper import scrape_books
 
 # Change these to choose which books to load
-CATEGORY = "Travel"  # e.g. "Travel", or None for all categories
-LIMIT = 10       # how many books, or None for all of them
+CATEGORY = None  # e.g. "Travel", or None for all categories
+LIMIT = 1000     # how many books, or None for all of them
 
 
 def load_books(category="Travel", limit=50):

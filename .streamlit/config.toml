@@ -1,0 +1,27 @@
+# .streamlit/config.toml - The look of the Streamlit app (colors, font, corners).
+# Streamlit reads this file automatically when you run: streamlit run app.py
+
+[theme]
+base = "light"
+
+# Main colors
+primaryColor = "#2F6F73"              # calm teal: buttons, sliders, checkboxes
+backgroundColor = "#FFFFFF"           # page background
+secondaryBackgroundColor = "#F4F7F7"  # sidebar and input boxes (slightly darker)
+textColor = "#1F2A2E"                 # dark gray-blue text, easy to read
+borderColor = "#DCE3E4"
+linkColor = "#2F6F73"
+
+# Font (loaded from Google Fonts)
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+
+# Rounded corners and thin borders around widgets
+baseRadius = "0.6rem"
+showWidgetBorder = true
+showSidebarBorder = true
+
+# Color of the bars in the chart
+chartCategoricalColors = ["#2F6F73"]
+
+# Table header
+dataframeHeaderBackgroundColor = "#F4F7F7"
