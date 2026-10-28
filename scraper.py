@@ -98,6 +98,19 @@ def get_book_urls(start_url, limit=None):
     return book_urls
 
 
+def get_price(soup):
+    """Read the price from a book's detail page (already downloaded as soup)."""
+    # Price looks like "£51.77" -> remove the £ sign and convert to a number
+    price_text = soup.select_one("div.product_main p.price_color").get_text(strip=True)
+    return float(price_text.replace("£", ""))
+
+
+def scrape_price(book_url):
+    """Open a book's detail page and return only its current price."""
+    soup = get_soup(book_url)
+    return get_price(soup)
+
+
 def scrape_book(book_url):
     """Open a single book's detail page and return its data as a dictionary."""
     soup = get_soup(book_url)
@@ -106,10 +119,7 @@ def scrape_book(book_url):
     product = soup.select_one("div.product_main")
 
     title = product.select_one("h1").get_text(strip=True)
-
-    # Price looks like "£51.77" -> remove the £ sign and convert to a number
-    price_text = product.select_one("p.price_color").get_text(strip=True)
-    price = float(price_text.replace("£", ""))
+    price = get_price(soup)
 
     # Availability looks like "In stock (22 available)"
     availability = product.select_one("p.availability").get_text(strip=True)
