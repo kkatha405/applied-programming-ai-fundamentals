@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Series Finder</title>
+<style>
+  :root {
+    --bg: #0e1014;
+    --panel: #171a21;
+    --panel-2: #1f232c;
+    --line: #262b35;
+    --text: #eef0f4;
+    --muted: #9aa3b2;
+    --accent: #ff7a59;
+    --accent-2: #ffb347;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #2a1c2e 0%, transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, #1b2a3a 0%, transparent 55%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 56px 24px 80px; }
+
+  header { text-align: center; margin-bottom: 32px; }
+  .eyebrow { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  h1 { font-size: 48px; font-weight: 700; margin-top: 8px; }
+  h1 span {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .subtitle { color: var(--muted); margin-top: 8px; font-size: 17px; }
+
+  .search { display: flex; gap: 12px; max-width: 640px; margin: 0 auto; }
+  .search input {
+    flex: 1; padding: 16px 22px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); font-size: 16px; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(255,122,89,.15); }
+  .search button {
+    padding: 0 30px; border: none; border-radius: 999px; cursor: pointer;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    color: #1a1a1a; font-weight: 700; font-size: 16px; transition: transform .15s;
+  }
+  .search button:hover { transform: translateY(-1px); }
+
+  .suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+  .chip {
+    padding: 6px 14px; border-radius: 999px; background: var(--panel-2); color: var(--muted);
+    font-size: 13px; cursor: pointer; border: 1px solid transparent; transition: all .15s;
+  }
+  .chip:hover { color: var(--text); border-color: #3a404d; }
+
+  .status { text-align: center; color: var(--muted); margin-top: 48px; }
+  .spinner {
+    width: 36px; height: 36px; border: 3px solid var(--line); border-top-color: var(--accent);
+    border-radius: 50%; margin: 0 auto 12px; animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error { color: #ff8a8a; }
+
+  .show {
+    display: grid; grid-template-columns: 210px 1fr; gap: 32px; margin-top: 48px;
+    background: var(--panel); border-radius: var(--radius); padding: 28px; border: 1px solid var(--line);
+    animation: fadeIn .35s ease;
+  }
+  .show img { width: 100%; border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+  .show h2 { font-size: 34px; line-height: 1.15; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+  .tag { padding: 4px 12px; border-radius: 999px; background: var(--panel-2); font-size: 13px; color: var(--muted); }
+  .tag.rating { background: var(--accent-2); color: #1a1a1a; font-weight: 700; }
+  .summary { color: #c9ced8; line-height: 1.65; }
+
+  .seasons { display: flex; flex-wrap: wrap; gap: 8px; margin: 36px 0 20px; }
+  .season-btn {
+    padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent;
+    color: var(--muted); cursor: pointer; font-size: 14px; transition: all .15s;
+  }
+  .season-btn:hover { color: var(--text); border-color: #3a404d; }
+  .season-btn.active { background: var(--accent); border-color: var(--accent); color: #1a1a1a; font-weight: 700; }
+
+  .episodes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .episode {
+    background: var(--panel); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line);
+    transition: transform .15s, border-color .15s; animation: fadeIn .3s ease;
+  }
+  .episode:hover { transform: translateY(-3px); border-color: #3a404d; }
+  .thumb {
+    aspect-ratio: 16 / 9; background: var(--panel-2) center / cover no-repeat;
+    display: flex; align-items: center; justify-content: center; color: #4a5060; font-size: 26px;
+  }
+  .ep-body { padding: 14px 16px 16px; }
+  .ep-code { font-size: 12px; color: var(--accent); font-weight: 700; letter-spacing: 1px; }
+  .ep-title { font-weight: 600; margin: 4px 0 6px; }
+  .ep-meta { font-size: 13px; color: var(--muted); }
+
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 56px; }
+  footer a { color: var(--muted); }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 700px) {
+    .show { grid-template-columns: 1fr; }
+    .show img { max-width: 220px; }
+    h1 { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="eyebrow">Applied Programming &middot; API project</div>
+    <h1>Series <span>Finder</span></h1>
+    <p class="subtitle">Search any TV series and browse all of its episodes</p>
+  </header>
+
+  <form class="search" id="searchForm">
+    <input id="query" type="text" placeholder="e.g. The Big Bang Theory" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+
+  <div class="suggestions">
+    <span class="chip">The Big Bang Theory</span>
+    <span class="chip">How I Met Your Mother</span>
+    <span class="chip">Friends</span>
+    <span class="chip">Breaking Bad</span>
+    <span class="chip">The Office</span>
+  </div>
+
+  <div id="status" class="status"></div>
+  <div id="result"></div>
+
+  <footer>Data from <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a> &middot; served by our own FastAPI</footer>
+</div>
+
+<script>
+  const form = document.getElementById("searchForm");
+  const input = document.getElementById("query");
+  const statusEl = document.getElementById("status");
+  const resultEl = document.getElementById("result");
+  let episodesBySeason = {};
+
+  // Escape text before putting it into HTML
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+
+  document.querySelectorAll(".chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      input.value = chip.textContent;
+      search(chip.textContent);
+    });
+  });
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (q) search(q);
+  });
+
+  async function search(name) {
+    resultEl.innerHTML = "";
+    statusEl.innerHTML = '<div class="spinner"></div>Searching&hellip;';
+    try {
+      const encoded = encodeURIComponent(name);
+      // Call OUR OWN API (main.py), which in turn calls TVMaze
+      const [showRes, epRes] = await Promise.all([
+        fetch(`/tv/${encoded}`),
+        fetch(`/tv/${encoded}/episodes`),
+      ]);
+      if (showRes.status === 404) {
+        statusEl.innerHTML = `<p class="error">No series found for &ldquo;${esc(name)}&rdquo;.</p>`;
+        return;
+      }
+      if (!showRes.ok || !epRes.ok) throw new Error("Server error");
+      const show = await showRes.json();
+      const data = await epRes.json();
+      statusEl.innerHTML = "";
+      render(show, data);
+    } catch (err) {
+      statusEl.innerHTML = '<p class="error">Something went wrong. Is the server still running?</p>';
+    }
+  }
+
+  function render(show, data) {
+    episodesBySeason = {};
+    data.episodes.forEach((ep) => {
+      (episodesBySeason[ep.season] ??= []).push(ep);
+    });
+    const seasons = Object.keys(episodesBySeason).map(Number).sort((a, b) => a - b);
+
+    let years = "";
+    if (show.premiered) {
+      years = show.premiered.slice(0, 4) + "–" + (show.ended ? show.ended.slice(0, 4) : "");
+    }
+
+    const tags = [
+      show.rating ? `<span class="tag rating">&#9733; ${esc(show.rating)}</span>` : "",
+      years ? `<span class="tag">${esc(years)}</span>` : "",
+      show.network ? `<span class="tag">${esc(show.network)}</span>` : "",
+      show.status ? `<span class="tag">${esc(show.status)}</span>` : "",
+      ...show.genres.map((g) => `<span class="tag">${esc(g)}</span>`),
+      `<span class="tag">${data.total} episodes &middot; ${seasons.length} seasons</span>`,
+    ].join("");
+
+    resultEl.innerHTML = `
+      <section class="show">
+        ${show.image ? `<img src="${esc(show.image)}" alt="${esc(show.name)} poster">` : "<div></div>"}
+        <div>
+          <h2>${esc(show.name)}</h2>
+          <div class="meta">${tags}</div>
+          <p class="summary">${esc(show.summary || "No summary available.")}</p>
+        </div>
+      </section>
+      <div class="seasons">
+        ${seasons.map((s) => `<button class="season-btn" data-season="${s}">Season ${s}</button>`).join("")}
+      </div>
+      <div class="episodes" id="episodes"></div>`;
+
+    document.querySelectorAll(".season-btn").forEach((btn) => {
+      btn.addEventListener("click", () => showSeason(Number(btn.dataset.season)));
+    });
+    if (seasons.length) showSeason(seasons[0]);
+  }
+
+  function showSeason(season) {
+    document.querySelectorAll(".season-btn").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.season) === season);
+    });
+    const pad = (n) => (n == null ? "SP" : String(n).padStart(2, "0"));
+    document.getElementById("episodes").innerHTML = episodesBySeason[season].map((ep) => `
+      <article class="episode">
+        <div class="thumb" style="${ep.image ? `background-image:url('${esc(ep.image)}')` : ""}">
+          ${ep.image ? "" : "&#9654;"}
+        </div>
+        <div class="ep-body">
+          <div class="ep-code">S${pad(ep.season)} &middot; E${pad(ep.number)}</div>
+          <div class="ep-title">${esc(ep.title)}</div>
+          <div class="ep-meta">
+            ${ep.airdate ? esc(formatDate(ep.airdate)) : "No air date"}${ep.runtime ? " &middot; " + ep.runtime + " min" : ""}${ep.rating ? " &middot; &#9733; " + esc(ep.rating) : ""}
+          </div>
+        </div>
+      </article>`).join("");
+  }
+
+  function formatDate(d) {
+    return new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  }
+</script>
+</body>
+</html>
