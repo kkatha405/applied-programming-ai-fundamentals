@@ -43,7 +43,9 @@
     background: var(--panel); color: var(--text); font-size: 16px; outline: none;
     transition: border-color .2s, box-shadow .2s;
   }
-  .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(255,122,89,.15); }
+  .search input:focus, .ep-search input:focus, .sort:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 4px rgba(255,122,89,.15);
+  }
   .search button {
     padding: 0 30px; border: none; border-radius: 999px; cursor: pointer;
     background: linear-gradient(90deg, var(--accent), var(--accent-2));
@@ -78,7 +80,27 @@
   .tag.rating { background: var(--accent-2); color: #1a1a1a; font-weight: 700; }
   .summary { color: #c9ced8; line-height: 1.65; }
 
-  .seasons { display: flex; flex-wrap: wrap; gap: 8px; margin: 36px 0 20px; }
+  /* Episode filter bar */
+  .toolbar {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    margin-top: 36px; padding: 14px 0;
+    background: linear-gradient(var(--bg) 80%, transparent);
+  }
+  .ep-search { position: relative; flex: 1; min-width: 240px; }
+  .ep-search svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .ep-search input {
+    width: 100%; padding: 12px 16px 12px 42px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); font-size: 15px; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .sort {
+    padding: 12px 16px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); font-size: 14px; outline: none; cursor: pointer;
+  }
+  .count { color: var(--muted); font-size: 14px; white-space: nowrap; }
+
+  .seasons { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 20px; }
   .season-btn {
     padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent;
     color: var(--muted); cursor: pointer; font-size: 14px; transition: all .15s;
@@ -92,14 +114,14 @@
     transition: transform .15s, border-color .15s; animation: fadeIn .3s ease;
   }
   .episode:hover { transform: translateY(-3px); border-color: #3a404d; }
-  .thumb {
-    aspect-ratio: 16 / 9; background: var(--panel-2) center / cover no-repeat;
-    display: flex; align-items: center; justify-content: center; color: #4a5060; font-size: 26px;
-  }
+  .thumb { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--panel-2); }
+  .thumb.placeholder { display: flex; align-items: center; justify-content: center; color: #4a5060; font-size: 26px; }
   .ep-body { padding: 14px 16px 16px; }
   .ep-code { font-size: 12px; color: var(--accent); font-weight: 700; letter-spacing: 1px; }
   .ep-title { font-weight: 600; margin: 4px 0 6px; }
   .ep-meta { font-size: 13px; color: var(--muted); }
+  mark { background: rgba(255,179,71,.35); color: inherit; border-radius: 3px; padding: 0 2px; }
+  .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 0; }
 
   footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 56px; }
   footer a { color: var(--muted); }
@@ -144,12 +166,18 @@
   const input = document.getElementById("query");
   const statusEl = document.getElementById("status");
   const resultEl = document.getElementById("result");
-  let episodesBySeason = {};
+
+  // Current state of the episode list
+  let allEpisodes = [];
+  let currentSeason = "all";
+  let episodeQuery = "";
+  let sortMode = "order";
 
   // Escape text before putting it into HTML
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
   ));
+  const pad = (n) => (n == null ? "SP" : String(n).padStart(2, "0"));
 
   document.querySelectorAll(".chip").forEach((chip) => {
     chip.addEventListener("click", () => {
@@ -189,11 +217,11 @@
   }
 
   function render(show, data) {
-    episodesBySeason = {};
-    data.episodes.forEach((ep) => {
-      (episodesBySeason[ep.season] ??= []).push(ep);
-    });
-    const seasons = Object.keys(episodesBySeason).map(Number).sort((a, b) => a - b);
+    allEpisodes = data.episodes;
+    currentSeason = "all";
+    episodeQuery = "";
+    sortMode = "order";
+    const seasons = [...new Set(allEpisodes.map((ep) => ep.season))].sort((a, b) => a - b);
 
     let years = "";
     if (show.premiered) {
@@ -218,35 +246,98 @@
           <p class="summary">${esc(show.summary || "No summary available.")}</p>
         </div>
       </section>
+
+      <div class="toolbar">
+        <div class="ep-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="epSearch" type="search" placeholder="Search episodes by title, or a code like s3e5" autocomplete="off">
+        </div>
+        <select id="sort" class="sort" aria-label="Sort episodes">
+          <option value="order">Episode order</option>
+          <option value="rating">Highest rated</option>
+          <option value="newest">Newest first</option>
+        </select>
+        <span id="count" class="count"></span>
+      </div>
+
       <div class="seasons">
+        <button class="season-btn active" data-season="all">All</button>
         ${seasons.map((s) => `<button class="season-btn" data-season="${s}">Season ${s}</button>`).join("")}
       </div>
       <div class="episodes" id="episodes"></div>`;
 
-    document.querySelectorAll(".season-btn").forEach((btn) => {
-      btn.addEventListener("click", () => showSeason(Number(btn.dataset.season)));
+    document.getElementById("epSearch").addEventListener("input", (e) => {
+      episodeQuery = e.target.value;
+      updateEpisodes();
     });
-    if (seasons.length) showSeason(seasons[0]);
+    document.getElementById("sort").addEventListener("change", (e) => {
+      sortMode = e.target.value;
+      updateEpisodes();
+    });
+    document.querySelectorAll(".season-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentSeason = btn.dataset.season === "all" ? "all" : Number(btn.dataset.season);
+        document.querySelectorAll(".season-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        updateEpisodes();
+      });
+    });
+
+    updateEpisodes();
   }
 
-  function showSeason(season) {
-    document.querySelectorAll(".season-btn").forEach((b) => {
-      b.classList.toggle("active", Number(b.dataset.season) === season);
-    });
-    const pad = (n) => (n == null ? "SP" : String(n).padStart(2, "0"));
-    document.getElementById("episodes").innerHTML = episodesBySeason[season].map((ep) => `
+  function updateEpisodes() {
+    const q = episodeQuery.trim().toLowerCase();
+    const code = q.match(/^s(\d{1,2})\s*e(\d{1,3})$/); // e.g. "s3e5" or "s03 e05"
+    let list;
+
+    if (code) {
+      // A code always searches the whole show
+      list = allEpisodes.filter((ep) => ep.season === Number(code[1]) && ep.number === Number(code[2]));
+    } else {
+      list = allEpisodes.filter((ep) => currentSeason === "all" || ep.season === currentSeason);
+      if (q) list = list.filter((ep) => (ep.title || "").toLowerCase().includes(q));
+    }
+
+    if (sortMode === "rating") {
+      list = [...list].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
+    } else if (sortMode === "newest") {
+      list = [...list].sort((a, b) => (b.airdate || "").localeCompare(a.airdate || ""));
+    }
+
+    document.getElementById("count").textContent = `${list.length} of ${allEpisodes.length} episodes`;
+
+    const container = document.getElementById("episodes");
+    if (!list.length) {
+      const where = currentSeason === "all" || code ? "" : ` in Season ${currentSeason}`;
+      container.innerHTML = `<p class="empty">No episodes match &ldquo;${esc(episodeQuery)}&rdquo;${where}.</p>`;
+      return;
+    }
+    container.innerHTML = list.map((ep) => card(ep, code ? "" : q)).join("");
+  }
+
+  function card(ep, q) {
+    return `
       <article class="episode">
-        <div class="thumb" style="${ep.image ? `background-image:url('${esc(ep.image)}')` : ""}">
-          ${ep.image ? "" : "&#9654;"}
-        </div>
+        ${ep.image
+          ? `<img class="thumb" src="${esc(ep.image)}" alt="" loading="lazy">`
+          : `<div class="thumb placeholder">&#9654;</div>`}
         <div class="ep-body">
           <div class="ep-code">S${pad(ep.season)} &middot; E${pad(ep.number)}</div>
-          <div class="ep-title">${esc(ep.title)}</div>
+          <div class="ep-title">${highlight(ep.title, q)}</div>
           <div class="ep-meta">
             ${ep.airdate ? esc(formatDate(ep.airdate)) : "No air date"}${ep.runtime ? " &middot; " + ep.runtime + " min" : ""}${ep.rating ? " &middot; &#9733; " + esc(ep.rating) : ""}
           </div>
         </div>
-      </article>`).join("");
+      </article>`;
+  }
+
+  // Wrap the matching part of the title in <mark>
+  function highlight(text, q) {
+    const t = String(text ?? "");
+    if (!q) return esc(t);
+    const i = t.toLowerCase().indexOf(q);
+    if (i === -1) return esc(t);
+    return esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + q.length)) + "</mark>" + esc(t.slice(i + q.length));
   }
 
   function formatDate(d) {

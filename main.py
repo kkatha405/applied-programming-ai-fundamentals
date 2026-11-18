@@ -46,12 +46,16 @@ def show_info(name: str):
 
 
 @app.get("/tv/{name}/episodes")
-def show_episodes(name: str):
-    """Name -> ID -> all episodes."""
+def show_episodes(name: str, season: int | None = None, q: str | None = None):
+    """Name -> ID -> episodes. Optional filters: ?season=2 and/or ?q=pilot"""
     show = find_show(name)
     if show is None:
         raise HTTPException(status_code=404, detail="Show not found")
     episodes = get_episodes(show["id"])
+    if season is not None:
+        episodes = [e for e in episodes if e["season"] == season]
+    if q:
+        episodes = [e for e in episodes if q.lower() in (e["name"] or "").lower()]
     return {
         "show": show["name"],
         "total": len(episodes),
