@@ -1,6 +1,6 @@
 /* ============================================================
-   2. Spotify – steuert die Spotify-App auf dem Computer
-   (nutzt load/save aus script.js)
+   2. Spotify – controls the Spotify desktop app
+   (uses load/save from script.js)
    ============================================================ */
 
 const SPOTIFY_SCOPES = [
@@ -29,7 +29,7 @@ const spotifyNext = document.getElementById("spotify-next");
 const spotifyVolume = document.getElementById("spotify-volume");
 const spotifyLogout = document.getElementById("spotify-logout");
 
-// chrome.identity gibt es nur, wenn die Seite als Erweiterung geladen ist
+// chrome.identity only exists when the page is loaded as an extension
 const spotifyAvailable = typeof chrome !== "undefined" && Boolean(chrome.identity);
 const redirectUri = spotifyAvailable ? chrome.identity.getRedirectURL() : "";
 
@@ -43,13 +43,13 @@ function setSpotifyStatus(message) {
 }
 
 function spotifyError(status, reason, message) {
-  const error = new Error(message || `Spotify-Fehler (${status})`);
+  const error = new Error(message || `Spotify error (${status})`);
   error.status = status;
   error.reason = reason;
   return error;
 }
 
-/* ---------- Anmeldung (OAuth mit PKCE, ohne Client-Secret) ---------- */
+/* ---------- Sign-in (OAuth with PKCE, no client secret) ---------- */
 
 function base64url(bytes) {
   return btoa(String.fromCharCode(...bytes))
@@ -65,12 +65,12 @@ async function requestSpotifyToken(params) {
     body: new URLSearchParams({ client_id: load("spotifyClientId", ""), ...params }),
   });
   if (!response.ok) {
-    throw spotifyError(response.status, "TOKEN", "Anmeldung bei Spotify fehlgeschlagen.");
+    throw spotifyError(response.status, "TOKEN", "Signing in to Spotify failed.");
   }
   const data = await response.json();
   spotifyTokens = {
     accessToken: data.access_token,
-    // Beim Erneuern schickt Spotify nicht immer ein neues Refresh-Token mit
+    // When refreshing, Spotify does not always send a new refresh token
     refreshToken: data.refresh_token || (spotifyTokens && spotifyTokens.refreshToken),
     expiresAt: Date.now() + data.expires_in * 1000,
   };
@@ -80,7 +80,7 @@ async function requestSpotifyToken(params) {
 async function connectSpotify() {
   const clientId = spotifyClientId.value.trim();
   if (!clientId) {
-    setSpotifyStatus("Bitte zuerst die Client-ID eintragen.");
+    setSpotifyStatus("Please enter the Client ID first.");
     return;
   }
   save("spotifyClientId", clientId);
@@ -102,7 +102,7 @@ async function connectSpotify() {
   });
   const code = new URL(result).searchParams.get("code");
   if (!code) {
-    throw spotifyError(0, "DENIED", "Spotify hat den Zugriff nicht erlaubt.");
+    throw spotifyError(0, "DENIED", "Spotify did not grant access.");
   }
   await requestSpotifyToken({
     grant_type: "authorization_code",
@@ -128,17 +128,17 @@ function disconnectSpotify() {
 /* ---------- Web API ---------- */
 
 async function spotifyApi(method, path, body) {
-  // Ein anderer Tab hat das Token vielleicht schon erneuert
+  // Another tab may already have refreshed the token
   spotifyTokens = load("spotifyTokens", spotifyTokens);
   if (!spotifyTokens) {
-    throw spotifyError(401, "NOT_CONNECTED", "Nicht mit Spotify verbunden.");
+    throw spotifyError(401, "NOT_CONNECTED", "Not connected to Spotify.");
   }
   if (Date.now() > spotifyTokens.expiresAt - 60000) {
     try {
       await requestSpotifyToken({ grant_type: "refresh_token", refresh_token: spotifyTokens.refreshToken });
     } catch (error) {
       disconnectSpotify();
-      throw spotifyError(401, "EXPIRED", "Sitzung abgelaufen – bitte neu verbinden.");
+      throw spotifyError(401, "EXPIRED", "Session expired – please reconnect.");
     }
   }
 
@@ -156,12 +156,12 @@ async function spotifyApi(method, path, body) {
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
-    // Manche Player-Endpunkte antworten ohne JSON
+    // Some player endpoints reply without JSON
   }
 
   if (response.status === 401) {
     disconnectSpotify();
-    throw spotifyError(401, "EXPIRED", "Sitzung abgelaufen – bitte neu verbinden.");
+    throw spotifyError(401, "EXPIRED", "Session expired – please reconnect.");
   }
   if (!response.ok) {
     const details = (data && data.error) || {};
@@ -176,8 +176,8 @@ async function findDevice() {
   return devices.find((device) => device.type === "Computer") || devices[0] || null;
 }
 
-// Schickt einen Befehl an den Player. Ist gerade kein Gerät aktiv,
-// wird die Spotify-App auf dem Computer gezielt angesprochen.
+// Sends a command to the player. If no device is active,
+// the Spotify desktop app is targeted directly.
 async function playerCommand(method, path, body) {
   try {
     await spotifyApi(method, path, body);
@@ -185,13 +185,13 @@ async function playerCommand(method, path, body) {
     if (error.status !== 404) throw error;
     const device = await findDevice();
     if (!device) {
-      throw spotifyError(404, "NO_DEVICE", "Öffne die Spotify-App auf deinem Computer.");
+      throw spotifyError(404, "NO_DEVICE", "Open the Spotify app on your computer.");
     }
     const separator = path.includes("?") ? "&" : "?";
     await spotifyApi(method, `${path}${separator}device_id=${encodeURIComponent(device.id)}`, body);
   }
   setSpotifyStatus("");
-  // Spotify braucht einen Moment, bis der neue Zustand abrufbar ist
+  // Spotify needs a moment before the new state can be read
   setTimeout(() => runSpotify(refreshPlayback), 500);
 }
 
@@ -214,14 +214,14 @@ async function refreshPlayback() {
   renderPlayback();
 }
 
-/* ---------- Anzeige ---------- */
+/* ---------- Display ---------- */
 
 function renderPlayback() {
   const item = playback && playback.item;
   spotifyToggle.textContent = playback && playback.is_playing ? "⏸" : "▶";
 
   if (!item) {
-    spotifyTitle.textContent = "Nichts wird abgespielt";
+    spotifyTitle.textContent = "Nothing playing";
     spotifyArtist.textContent = "";
     spotifyCover.hidden = true;
     return;
@@ -242,7 +242,7 @@ function renderPlayback() {
     spotifyVolume.value = device.volume_percent;
   }
 
-  // Aktuell laufende Playlist im Auswahlfeld anzeigen
+  // Show the currently playing playlist in the dropdown
   const contextUri = playback.context && playback.context.uri;
   if (contextUri && [...spotifyPlaylists.options].some((option) => option.value === contextUri)) {
     spotifyPlaylists.value = contextUri;
@@ -253,7 +253,7 @@ function renderSpotify() {
   if (!spotifyAvailable) {
     spotifySetup.hidden = true;
     spotifyPlayer.hidden = true;
-    setSpotifyStatus("Spotify funktioniert nur, wenn die Seite als Chrome-Erweiterung geladen ist.");
+    setSpotifyStatus("Spotify only works when the page is loaded as a Chrome extension.");
     return;
   }
   spotifySetup.hidden = Boolean(spotifyTokens);
@@ -263,20 +263,20 @@ function renderSpotify() {
   renderPlayback();
 }
 
-// Führt eine Spotify-Aktion aus und zeigt Fehler verständlich an
+// Runs a Spotify action and shows errors in plain language
 async function runSpotify(action) {
   try {
     await action();
   } catch (error) {
     if (error.reason === "PREMIUM_REQUIRED") {
-      setSpotifyStatus("Zum Steuern der Wiedergabe wird Spotify Premium benötigt.");
+      setSpotifyStatus("Controlling playback requires Spotify Premium.");
     } else {
-      setSpotifyStatus(error.message || "Spotify ist gerade nicht erreichbar.");
+      setSpotifyStatus(error.message || "Spotify is not reachable right now.");
     }
   }
 }
 
-/* ---------- Bedienung ---------- */
+/* ---------- Controls ---------- */
 
 spotifyConnect.addEventListener("click", () => runSpotify(connectSpotify));
 
@@ -286,7 +286,7 @@ spotifyLogout.addEventListener("click", () => {
 });
 
 spotifyRedirect.addEventListener("click", () => {
-  navigator.clipboard.writeText(redirectUri).then(() => setSpotifyStatus("Redirect-URI kopiert."));
+  navigator.clipboard.writeText(redirectUri).then(() => setSpotifyStatus("Redirect URI copied."));
 });
 
 spotifyToggle.addEventListener("click", () =>
@@ -294,7 +294,7 @@ spotifyToggle.addEventListener("click", () =>
     if (playback && playback.is_playing) {
       await playerCommand("PUT", "/me/player/pause");
     } else if ((!playback || !playback.item) && spotifyPlaylists.value) {
-      // Nichts zum Fortsetzen da: gewählte Playlist starten
+      // Nothing to resume: start the selected playlist
       await playerCommand("PUT", "/me/player/play", { context_uri: spotifyPlaylists.value });
     } else {
       await playerCommand("PUT", "/me/player/play");
@@ -326,14 +326,14 @@ if (spotifyAvailable && spotifyTokens) {
   });
 }
 
-// Laufenden Titel regelmäßig aktualisieren, solange der Tab sichtbar ist
+// Refresh the current track regularly while the tab is visible
 setInterval(() => {
   if (spotifyAvailable && spotifyTokens && !document.hidden) {
     runSpotify(refreshPlayback);
   }
 }, SPOTIFY_POLL_SECONDS * 1000);
 
-// In einem anderen Tab verbunden oder getrennt
+// Connected or disconnected in another tab
 window.addEventListener("storage", (event) => {
   if (event.key !== "spotifyTokens") return;
   spotifyTokens = load("spotifyTokens", null);

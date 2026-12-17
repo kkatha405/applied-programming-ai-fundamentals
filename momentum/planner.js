@@ -1,9 +1,9 @@
 /* ============================================================
-   To-do-Liste und Notizen
-   (nutzt load/save aus script.js)
+   To-do list and notes
+   (uses load/save from script.js)
    ============================================================ */
 
-// Datum als "JJJJ-MM-TT" in Ortszeit (so speichert es auch <input type="date">)
+// Date as "YYYY-MM-DD" in local time (the same format <input type="date"> uses)
 function dateKey(date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
@@ -11,7 +11,7 @@ function dateKey(date) {
 }
 
 /* ============================================================
-   4. To-do-Liste mit Deadlines
+   4. To-do list with deadlines
    ============================================================ */
 
 const todoForm = document.getElementById("todo-form");
@@ -22,7 +22,7 @@ const todoList = document.getElementById("todo-list");
 const todoCount = document.getElementById("todo-count");
 const todoClear = document.getElementById("todo-clear");
 
-// Aufgabe: { id, text, done, deadline: "JJJJ-MM-TT" | "", deadlineTime: "HH:MM" | "" }
+// Task: { id, text, done, deadline: "YYYY-MM-DD" | "", deadlineTime: "HH:MM" | "" }
 let todos = load("todos", []);
 
 function markDeadline(li, todo) {
@@ -30,7 +30,7 @@ function markDeadline(li, todo) {
   const today = dateKey(now);
   const time = now.toTimeString().slice(0, 5);
   const open = Boolean(todo.deadline) && !todo.done;
-  // Ohne Uhrzeit gilt die Deadline bis zum Ende des Tages
+  // Without a time, the deadline lasts until the end of the day
   const overdue =
     open && (todo.deadline < today || (todo.deadline === today && Boolean(todo.deadlineTime) && todo.deadlineTime <= time));
   li.classList.toggle("overdue", overdue);
@@ -58,46 +58,46 @@ function renderTodos() {
     text.className = "todo-text";
     text.textContent = todo.text;
 
-    // Zeile für die Deadline (Datum + Uhrzeit) – lässt sich jederzeit ändern
+    // Row for the deadline (date + time) – can be changed at any time
     const deadlineRow = document.createElement("div");
     deadlineRow.className = "deadline";
     const deadline = document.createElement("input");
     deadline.type = "date";
     deadline.value = todo.deadline || "";
-    deadline.setAttribute("aria-label", "Fällig am (Datum)");
+    deadline.setAttribute("aria-label", "Due date");
     const deadlineTime = document.createElement("input");
     deadlineTime.type = "time";
     deadlineTime.value = todo.deadlineTime || "";
-    deadlineTime.setAttribute("aria-label", "Fällig um (Uhrzeit)");
+    deadlineTime.setAttribute("aria-label", "Due time");
 
     const storeDeadline = () => {
       todo.deadline = deadline.value;
       todo.deadlineTime = deadlineTime.value;
-      // Nur speichern und einfärben: Neuzeichnen würde die Eingabe unterbrechen
+      // Only save and recolour: re-rendering would interrupt typing
       save("todos", todos);
       markDeadline(li, todo);
     };
     deadline.addEventListener("change", () => {
-      // Ohne Datum ergibt eine Uhrzeit keinen Sinn
+      // A time without a date makes no sense
       if (!deadline.value) deadlineTime.value = "";
       storeDeadline();
     });
     deadlineTime.addEventListener("change", () => {
-      // Nur eine Uhrzeit angegeben: heute ist gemeint
+      // Only a time given: today is meant
       if (deadlineTime.value && !deadline.value) deadline.value = dateKey(new Date());
       storeDeadline();
     });
-    // Ein Klick öffnet die Auswahl; tippen geht weiterhin
+    // A click opens the picker; typing still works
     for (const field of [deadline, deadlineTime]) {
       field.addEventListener("click", () => {
         try {
           field.showPicker();
         } catch {
-          // Auswahl lässt sich nicht öffnen – Eingabe per Tastatur bleibt möglich
+          // Picker cannot be opened – keyboard input still works
         }
       });
     }
-    deadlineRow.append("Fällig ", deadline, deadlineTime);
+    deadlineRow.append("Due ", deadline, deadlineTime);
 
     const body = document.createElement("div");
     body.className = "todo-body";
@@ -106,7 +106,7 @@ function renderTodos() {
     const remove = document.createElement("button");
     remove.className = "delete";
     remove.textContent = "✕";
-    remove.title = "Löschen";
+    remove.title = "Delete";
     remove.addEventListener("click", () => {
       todos = todos.filter((item) => item.id !== todo.id);
       saveTodos();
@@ -133,7 +133,7 @@ todoForm.addEventListener("submit", (event) => {
   const text = todoInput.value.trim();
   if (!text) return;
   const deadlineTime = todoDeadlineTime.value;
-  // Nur eine Uhrzeit angegeben: heute ist gemeint
+  // Only a time given: today is meant
   const deadline = todoDeadline.value || (deadlineTime ? dateKey(new Date()) : "");
   todoInput.value = "";
   todoDeadline.value = "";
@@ -149,7 +149,7 @@ todoClear.addEventListener("click", () => {
 
 renderTodos();
 
-// Überfällige Aufgaben aktuell halten (nicht, während gerade getippt wird)
+// Keep overdue tasks up to date (but not while the user is typing)
 setInterval(() => {
   if (!todoList.contains(document.activeElement)) {
     renderTodos();
@@ -157,19 +157,19 @@ setInterval(() => {
 }, 60 * 1000);
 
 /* ============================================================
-   5. Notizen: Gedanken schnell ablegen
+   5. Notes: capture thoughts quickly
    ============================================================ */
 
 const noteForm = document.getElementById("note-form");
 const noteInput = document.getElementById("note-input");
 const noteList = document.getElementById("note-list");
 
-// Notiz: { id, text, createdAt }
+// Note: { id, text, createdAt }
 let notes = load("notes", []);
 
 function renderNotes() {
   noteList.replaceChildren();
-  // Neueste zuerst
+  // Newest first
   for (const note of [...notes].reverse()) {
     const li = document.createElement("li");
 
@@ -177,7 +177,7 @@ function renderNotes() {
     text.textContent = note.text;
 
     const time = document.createElement("time");
-    time.textContent = new Date(note.createdAt).toLocaleString("de-DE", {
+    time.textContent = new Date(note.createdAt).toLocaleString("en-GB", {
       day: "numeric",
       month: "short",
       hour: "2-digit",
@@ -187,7 +187,7 @@ function renderNotes() {
     const remove = document.createElement("button");
     remove.className = "delete";
     remove.textContent = "✕";
-    remove.title = "Löschen";
+    remove.title = "Delete";
     remove.addEventListener("click", () => {
       notes = notes.filter((item) => item.id !== note.id);
       saveNotes();
@@ -216,7 +216,7 @@ noteForm.addEventListener("submit", (event) => {
   saveNotes();
 });
 
-// Enter speichert, Umschalt+Enter macht eine neue Zeile
+// Enter saves, Shift+Enter adds a new line
 noteInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
@@ -227,7 +227,7 @@ noteInput.addEventListener("keydown", (event) => {
 renderNotes();
 
 /* ============================================================
-   Mehrere offene Tabs synchron halten
+   Keep several open tabs in sync
    ============================================================ */
 
 window.addEventListener("storage", (event) => {

@@ -1,4 +1,4 @@
-// Kleine Helfer für localStorage (gilt für alle neuen Tabs gemeinsam)
+// Small helpers for localStorage (shared by all new tabs)
 function load(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -12,18 +12,18 @@ function save(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Speicher voll oder blockiert – die Seite funktioniert trotzdem weiter
+    // Storage full or blocked – the page keeps working anyway
   }
 }
 
 /* ============================================================
-   1. Naturbilder, die sich automatisch abwechseln
+   1. Nature images that change automatically
    ============================================================ */
 
 const IMAGE_INTERVAL_SECONDS = 30;
 
-// Fotos von Unsplash. Eigene Bilder: URL hier ergänzen oder
-// z. B. "images/mein-bild.jpg" eintragen und die Datei in den Ordner legen.
+// Photos from Unsplash. To use your own images, add a URL here or
+// e.g. "images/my-image.jpg" and put the file into this folder.
 const IMAGES = [
   "1506744038136-46273834b3fb",
   "1501785888041-af3ef285b470",
@@ -53,7 +53,7 @@ function showNextImage() {
   imageIndex = (imageIndex + 1) % IMAGES.length;
   const url = IMAGES[imageIndex];
 
-  // Erst vorladen, dann überblenden – so gibt es kein Flackern
+  // Preload first, then cross-fade – this avoids flickering
   const img = new Image();
   img.onload = () => {
     const next = 1 - activeLayer;
@@ -63,7 +63,7 @@ function showNextImage() {
     activeLayer = next;
     imageTimer = setTimeout(showNextImage, IMAGE_INTERVAL_SECONDS * 1000);
   };
-  // Bild nicht erreichbar (z. B. offline): kurz warten, dann das nächste versuchen
+  // Image not reachable (e.g. offline): wait briefly, then try the next one
   img.onerror = () => {
     imageTimer = setTimeout(showNextImage, 5000);
   };
@@ -85,8 +85,8 @@ const timerReset = document.getElementById("timer-reset");
 
 const TIMER_DEFAULT = { duration: 30 * 60, remaining: 30 * 60, endAt: null };
 
-// endAt = Zeitpunkt, an dem der Timer abläuft (null = pausiert).
-// Dadurch läuft der Timer weiter, auch wenn der Tab geschlossen wird.
+// endAt = moment the timer runs out (null = paused).
+// This keeps the timer running even when the tab is closed.
 let timer = load("timer", TIMER_DEFAULT);
 
 function formatTime(totalSeconds) {
@@ -109,7 +109,7 @@ function beep() {
       osc.stop(ctx.currentTime + offset + 0.3);
     });
   } catch {
-    // Kein Ton möglich – die Anzeige blinkt trotzdem
+    // No sound possible – the display still flashes
   }
 }
 
@@ -119,7 +119,7 @@ function renderTimer() {
   timerDisplay.textContent = formatTime(timer.remaining);
   timerToggle.textContent = running ? "Pause" : "Start";
   timerPanel.classList.toggle("done", finished);
-  document.title = running ? `${formatTime(timer.remaining)} – Timer` : finished ? "Zeit ist um!" : "Neuer Tab";
+  document.title = running ? `${formatTime(timer.remaining)} – Timer` : finished ? "Time is up!" : "New Tab";
 }
 
 function tickTimer() {
@@ -143,7 +143,7 @@ function setTimerMinutes(minutes) {
 
 timerToggle.addEventListener("click", () => {
   if (timer.endAt !== null) {
-    // Pause: Restzeit merken
+    // Pause: remember the remaining time
     timer.remaining = Math.max(0, Math.ceil((timer.endAt - Date.now()) / 1000));
     timer.endAt = null;
   } else {
@@ -170,7 +170,7 @@ renderTimer();
 setInterval(tickTimer, 250);
 
 /* ============================================================
-   Uhr und Begrüßung
+   Clock and greeting
    ============================================================ */
 
 const clock = document.getElementById("clock");
@@ -178,11 +178,11 @@ const greeting = document.getElementById("greeting");
 
 function renderClock() {
   const now = new Date();
-  clock.textContent = now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  clock.textContent = now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
   const hour = now.getHours();
-  const hello = hour < 5 ? "Gute Nacht" : hour < 11 ? "Guten Morgen" : hour < 18 ? "Guten Tag" : "Guten Abend";
-  const date = now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+  const hello = hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const date = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   greeting.textContent = `${hello} · ${date}`;
 }
 
@@ -190,7 +190,7 @@ renderClock();
 setInterval(renderClock, 1000);
 
 /* ============================================================
-   Mehrere offene Tabs synchron halten
+   Keep several open tabs in sync
    ============================================================ */
 
 window.addEventListener("storage", (event) => {
