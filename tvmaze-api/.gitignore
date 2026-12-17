@@ -1,3 +1,17 @@
+# Virtual environment and Python cache
 .venv/
+venv/
 __pycache__/
+*.py[cod]
+
+# Local environment files (none are needed, but never commit them)
 .env
+
+# Generated assistant output
+Claude outputs/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
