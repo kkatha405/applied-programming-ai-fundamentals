@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Momentum",
+  "version": "1.1.0",
+  "description": "Neuer Tab mit Naturbildern, Spotify, Timer und To-do-Liste.",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "permissions": ["identity"],
+  "host_permissions": [
+    "https://accounts.spotify.com/*",
+    "https://api.spotify.com/*"
+  ]
+}

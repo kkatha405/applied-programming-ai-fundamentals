@@ -1,0 +1,627 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --glass: rgba(20, 24, 28, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --text: #ffffff;
+  --muted: rgba(255, 255, 255, 0.7);
+  --accent: #6ee7b7;
+  --warn: #fcd34d;
+  --danger: #fca5a5;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background: linear-gradient(135deg, #1f4037, #294d61);
+  overflow: hidden;
+}
+
+/* ---------- Hintergrund ---------- */
+
+.bg {
+  position: fixed;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+
+.bg.visible {
+  opacity: 1;
+}
+
+.shade {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.5));
+}
+
+/* ---------- Aufteilung: links | Mitte | rechts ---------- */
+
+.layout {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) 320px;
+  gap: 24px;
+  padding: 24px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+}
+
+/* ---------- Bausteine ---------- */
+
+.panel {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 18px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.panel h2 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.btn,
+.chip {
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn:hover,
+.chip:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: #0b2a20;
+  font-weight: 600;
+}
+
+.btn.primary:hover {
+  background: #a7f3d0;
+}
+
+.chip {
+  padding: 5px 12px;
+  font-size: 0.85rem;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+select,
+textarea {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  outline: none;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+input[type="time"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+}
+
+input[type="date"],
+input[type="time"] {
+  color-scheme: dark;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+
+select option,
+select optgroup {
+  color: #111;
+  background: #fff;
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.link {
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-decoration: underline;
+  align-self: flex-start;
+}
+
+.link:hover {
+  color: var(--text);
+}
+
+.delete {
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+  opacity: 0;
+}
+
+li:hover > .delete,
+.delete:focus {
+  opacity: 1;
+}
+
+.delete:hover {
+  color: var(--danger);
+}
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Listen in den Feldern scrollen für sich */
+#todo-list,
+#note-list {
+  list-style: none;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+/* ---------- Mitte: Uhr + Google-Suche ---------- */
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+}
+
+.clock {
+  font-size: clamp(4rem, 11vw, 9rem);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.greeting {
+  font-size: clamp(1.1rem, 2.2vw, 1.8rem);
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.search {
+  position: relative;
+  width: min(100%, 560px);
+  text-shadow: none;
+}
+
+.search-icon {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  pointer-events: none;
+  /* Über dem Eingabefeld, das wegen des Weichzeichners eine eigene Ebene bildet */
+  z-index: 1;
+}
+
+.search input {
+  width: 100%;
+  padding: 15px 22px 15px 52px;
+  font-size: 1.05rem;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  outline: none;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+.search input:focus {
+  border-color: var(--accent);
+  background: rgba(20, 24, 28, 0.6);
+}
+
+.search input::placeholder {
+  color: var(--muted);
+}
+
+.search input::-webkit-search-cancel-button {
+  filter: invert(1);
+  cursor: pointer;
+}
+
+/* ---------- Links: Bild wechseln, Timer, Spotify ---------- */
+
+.timer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.timer h2 {
+  margin-bottom: 0;
+}
+
+.timer-display {
+  font-size: 3rem;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer.done .timer-display {
+  color: var(--accent);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.minutes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.minutes input {
+  width: 68px;
+  padding: 5px 8px;
+  color: var(--text);
+}
+
+.next-image {
+  align-self: flex-start;
+  font-size: 0.85rem;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Spotify bleibt unten links */
+.music {
+  flex: none;
+  margin-top: auto;
+}
+
+.spotify-setup,
+.spotify-player {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.spotify-setup[hidden],
+.spotify-player[hidden] {
+  display: none;
+}
+
+.music .row {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+}
+
+.music .row .btn {
+  padding: 8px 12px;
+}
+
+.music input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+#spotify-status {
+  margin-top: 10px;
+}
+
+.music h2 + #spotify-status {
+  margin-top: 0;
+}
+
+#spotify-redirect {
+  font-size: 0.75rem;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 8px;
+  padding: 6px 8px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.track img {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.track-text {
+  min-width: 0;
+}
+
+.track-title,
+.track-artist {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-title {
+  font-weight: 600;
+}
+
+.track-artist {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ---------- Rechts: To-do + Notizen ---------- */
+
+.todo,
+.notes {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.todo {
+  flex: 3;
+}
+
+.notes {
+  flex: 2;
+}
+
+.todo h2,
+.notes h2 {
+  margin-bottom: 0;
+}
+
+.count {
+  color: var(--accent);
+}
+
+#todo-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+#todo-form .btn,
+#note-form .btn {
+  padding: 8px 14px;
+}
+
+.deadline-field {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.deadline-field span {
+  flex: none;
+}
+
+.deadline-field input {
+  min-width: 0;
+  padding: 5px 6px;
+  color: var(--text);
+}
+
+.deadline-field input[type="date"] {
+  flex: 1;
+}
+
+#todo-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 10px;
+}
+
+#todo-list li:hover,
+#note-list li:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+#todo-list li > input[type="checkbox"] {
+  margin-top: 3px;
+}
+
+.todo-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.todo-text {
+  overflow-wrap: anywhere;
+}
+
+li.done .todo-text {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.deadline {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.deadline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+}
+
+.deadline input {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+/* Platz sparen: die Auswahl öffnet sich per Klick auf das Feld */
+.deadline input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+li.no-deadline .deadline {
+  opacity: 0.55;
+}
+
+li.due-today .deadline {
+  color: var(--warn);
+}
+
+li.overdue .deadline {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+#note-form {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+#note-input {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+}
+
+#note-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 10px;
+}
+
+.note-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.note-body p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note-body time {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* ---------- Schmale Fenster: alles untereinander, Seite scrollt ---------- */
+
+@media (max-width: 1100px) {
+  body {
+    overflow: auto;
+  }
+
+  .layout {
+    position: static;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .center {
+    order: -1;
+    padding: 24px 0;
+  }
+
+  #todo-list,
+  #note-list {
+    max-height: 320px;
+  }
+}
