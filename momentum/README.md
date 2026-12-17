@@ -1,43 +1,90 @@
-# momentum
+# Momentum Dash replica
 
-Chrome-Erweiterung, die den neuen Tab ersetzt.
+A Chrome extension that replaces the browser's new-tab page with a calm personal dashboard, inspired by [Momentum Dash](https://momentumdash.com).
 
-## Features
+![Momentum new-tab page](docs/screenshot.png)
 
-1. **Naturbilder** – wechseln automatisch alle 30 Sekunden (oder per Klick auf „Bild wechseln“)
-2. **Google-Suche** – in der Mitte unter der Uhr, Enter sucht direkt bei Google
-3. **Timer** – links, 15 min, 30 min, 1 Std oder eine beliebige Zeit, mit Start, Pause und Zurücksetzen
-4. **Spotify** – unten links, steuert die Spotify-App auf dem Computer: Playlist auswählen, Play/Pause, vor/zurück, Lautstärke
-5. **To-do-Liste** – rechts, jede Aufgabe mit eigener Deadline-Zeile (Datum und Uhrzeit)
-6. **Notizen** – rechts unten, Gedanken schnell ablegen (Enter speichert)
+## Purpose
 
-Dazu eine Uhr mit Begrüßung und Datum. Aufgaben und Notizen werden automatisch im Browser gespeichert.
+Every new tab shows the time, a greeting and a full-screen nature photo, plus a few small productivity tools:
 
-## Installation
+1. **Nature images**: change automatically every 30 seconds with a cross-fade, or on demand with "Change image".
+2. **Google search**: a search box under the clock; Enter searches Google.
+3. **Timer**: presets for 15 min, 30 min and 1 hr, or any number of minutes; start, pause and reset. It keeps running when the tab is closed.
+4. **Spotify**: controls the Spotify desktop app (choose a playlist, play/pause, previous/next, volume) and shows the current track.
+5. **To-do list**: every task can get a due date and time. Overdue tasks and tasks due today are highlighted.
+6. **Notes**: capture quick thoughts; Enter saves.
 
-1. In Chrome `chrome://extensions` öffnen
-2. Oben rechts den **Entwicklermodus** einschalten
-3. **Entpackte Erweiterung laden** klicken und diesen Ordner auswählen
-4. Einen neuen Tab öffnen
+## Data collection
 
-Nach Änderungen am Code: auf `chrome://extensions` bei der Erweiterung auf das Neu-laden-Symbol klicken.
+- **Background images** are loaded from Unsplash (`images.unsplash.com`). The photo IDs are listed in `script.js`.
+- **Spotify data** (playlists, current track, playback state) comes from the [Spotify Web API](https://developer.spotify.com/documentation/web-api). The extension signs in with OAuth 2.0 *Authorization Code with PKCE* through `chrome.identity.launchWebAuthFlow`. PKCE needs no client secret, so none exists in the code.
+- **Tasks, notes and timer settings** are typed in by the user.
+- The extension collects no analytics and sends no user data anywhere except to Spotify, and only to control playback.
 
-## Spotify einrichten (einmalig)
+## Data persistence
 
-Voraussetzung: ein **Spotify-Premium-Konto**. Spotify verlangt das für eigene Apps und für die Steuerung der Wiedergabe.
+| What | Where | Why |
+|------|-------|-----|
+| Tasks, notes, timer state | Browser `localStorage` (keys `todos`, `notes`, `timer`) | Survive closing the browser; every new tab reads the same data. Tabs stay in sync through the `storage` event. |
+| Spotify Client ID and tokens | Browser `localStorage` (keys `spotifyClientId`, `spotifyTokens`) | The user does not have to sign in again in every tab; the access token is refreshed automatically. |
 
-1. Neuen Tab öffnen und im Spotify-Feld unten links auf die angezeigte **Redirect-URI** klicken (wird kopiert)
-2. <https://developer.spotify.com/dashboard> öffnen, anmelden und **Create app** wählen
-3. Name und Beschreibung frei wählen, die kopierte Redirect-URI einfügen, bei den APIs **Web API** ankreuzen und speichern
-4. Die **Client ID** der App kopieren und im neuen Tab eintragen
-5. **Mit Spotify verbinden** klicken und den Zugriff erlauben
+Nothing is stored on a server or in the repository. Removing the extension deletes its data.
 
-Die Spotify-App auf dem Computer muss geöffnet sein, damit sie gesteuert werden kann.
+## User interaction
 
-Die Redirect-URI hängt vom Speicherort des Ordners ab. Wird der Ordner verschoben, muss die neue URI im Spotify-Dashboard nachgetragen werden.
+Open a new tab after installing the extension:
 
-## Anpassen
+- Type in the search box and press Enter to search Google.
+- Click a timer preset or type a number of minutes, then press **Start**. The panel flashes when time is up.
+- Add a task in the to-do panel and optionally pick a due date and time. Tick a task to complete it, and use **Clear completed** to remove done tasks.
+- Type a note and press Enter (Shift+Enter adds a new line).
+- Click **↻ Change image** for the next photo.
+- Spotify: follow the one-time setup below, then use the player panel at the bottom left.
 
-- Bilder und Wechselintervall: `IMAGES` und `IMAGE_INTERVAL_SECONDS` in `script.js`
-- Spotify-Anbindung: `spotify.js`
-- To-do-Liste und Notizen: `planner.js`
+## Setup
+
+**Requirements:** Google Chrome (or another Chromium browser). There are no dependencies and no build step. Spotify control is optional and needs a Spotify Premium account.
+
+1. Clone the repository and find the `momentum/` folder.
+2. Open `chrome://extensions` in Chrome.
+3. Turn on **Developer mode** (top right).
+4. Click **Load unpacked** and select the `momentum/` folder.
+5. Open a new tab.
+
+After changing the code, click the reload icon of the extension on `chrome://extensions`.
+
+**Optional Spotify setup (one time):**
+
+1. In a new tab, click the **redirect URI** shown in the Spotify panel to copy it.
+2. Open the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and choose **Create app**. Paste the redirect URI, tick **Web API** and save.
+3. Copy the app's **Client ID**, paste it into the Spotify panel and click **Connect to Spotify**.
+4. Keep the Spotify desktop app open so there is a device to control.
+
+The redirect URI depends on the extension ID, which changes if the folder is loaded from a different location. In that case, add the new URI in the Spotify dashboard.
+
+**Configuration:** images and the change interval are set in `IMAGES` and `IMAGE_INTERVAL_SECONDS` in `script.js`.
+
+| File | Role |
+|------|------|
+| `manifest.json` | Manifest V3: replaces the new-tab page, requests the `identity` permission and access to the two Spotify hosts |
+| `newtab.html` | Page layout |
+| `style.css` | Design: frosted-glass panels, responsive layout |
+| `script.js` | Storage helpers, background images, timer, clock and greeting |
+| `planner.js` | To-do list with deadlines and notes |
+| `spotify.js` | Spotify sign-in (PKCE) and player controls |
+
+## Learning
+
+> *Draft. Katharina, please check and rewrite this in your own words.*
+
+- **How a Chrome extension is put together:** a Manifest V3 file can override the new-tab page, and permissions (`identity`, host permissions) have to be requested explicitly.
+- **Challenge: signing in to Spotify without exposing a secret.** A normal OAuth flow needs a client secret, which must never sit in browser code. I solved it with the *PKCE* flow: the extension creates a random verifier, sends its SHA-256 hash to Spotify, and later proves it owns the verifier. That way no secret is needed at all.
+- **Challenge: a timer that survives closing the tab.** Counting down every second inside the page stops when the tab closes. Instead, the timer stores the moment it *ends* (`endAt`) and calculates the remaining time from the clock. Every tab shows the same timer.
+- **Working with Git branches and pull requests:** features were built on the `neuer-tab-features` branch and merged through two pull requests.
+
+## Limitations and assistance
+
+- **Limitations:** Spotify control requires Spotify Premium and an open Spotify desktop app. Spotify tokens are kept in `localStorage`, which is acceptable for a personal, unpacked extension but would need more protection in a published one. Background images need an internet connection. There is no settings page, so images and intervals are changed in the code. There are no automated tests.
+- **External sources:** photos from [Unsplash](https://unsplash.com) (Unsplash License), the [Spotify Web API](https://developer.spotify.com/documentation/web-api), and the design idea from Momentum Dash. No third-party code libraries are used.
+- **AI assistance:** Claude (Anthropic) was used as a coding assistant while building the features, and later to translate the user interface and comments from German to English, restructure the repository, write this README and run the publication audit (see [AUDIT.md](AUDIT.md)).
