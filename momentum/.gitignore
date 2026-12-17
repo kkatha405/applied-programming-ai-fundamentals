@@ -1,0 +1,13 @@
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Packed extension files and signing keys (never publish a .pem key)
+*.crx
+*.pem
+*.zip
+
+# Local environment files
+.env
