@@ -31,3 +31,27 @@ create table if not exists price_history (
     price       numeric,
     scraped_at  timestamptz default now()
 );
+
+
+-- 4. Security: Row Level Security (RLS)
+-- Supabase exposes every table in the "public" schema through its web API.
+-- Without RLS, anyone who knows the project URL and the public key could change or delete rows.
+-- With RLS on, the public key can only do what a policy allows:
+--   * the search app may READ books and price history
+--   * writing (load_books.py, skimmer.py) needs the secret key, which bypasses RLS
+--     and is only ever stored in the git-ignored .env file
+alter table books           enable row level security;
+alter table price_history   enable row level security;
+alter table connection_test enable row level security;   -- no policy: only the secret key can use it
+
+drop policy if exists "Anyone can read books" on books;
+create policy "Anyone can read books"
+    on books for select
+    to anon, authenticated
+    using (true);
+
+drop policy if exists "Anyone can read price history" on price_history;
+create policy "Anyone can read price history"
+    on price_history for select
+    to anon, authenticated
+    using (true);
