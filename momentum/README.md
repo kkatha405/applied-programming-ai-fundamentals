@@ -44,10 +44,10 @@ Open a new tab after installing the extension:
 
 ## Setup
 
-**Requirements:** Google Chrome (or another Chromium browser). There are no dependencies and no build step. Spotify control is optional and needs a Spotify Premium account.
+**Requirements:** Google Chrome or Microsoft Edge (any Chromium browser). There are no dependencies and no build step. Spotify control is optional and needs a Spotify Premium account.
 
 1. Clone the repository and find the `momentum/` folder.
-2. Open `chrome://extensions` in Chrome.
+2. Open `chrome://extensions` in Chrome (in Edge: `edge://extensions`).
 3. Turn on **Developer mode** (top right).
 4. Click **Load unpacked** and select the `momentum/` folder.
 5. Open a new tab.

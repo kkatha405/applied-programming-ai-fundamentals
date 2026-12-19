@@ -41,6 +41,6 @@ No secrets were found. The Spotify sign-in uses PKCE, so the project has no clie
 
 ## Remaining limitations
 
-- The audit does not execute code, so the extension was checked by hand in Chrome when taking the screenshot. The Spotify flow can only be tested with a Spotify Premium account.
+- The audit does not execute code, so the extension was checked by hand in Microsoft Edge (Chromium) when taking the screenshot. The Spotify flow can only be tested with a Spotify Premium account.
 - On my previous laptop, the local copy contained traces of a history rewrite (`refs/original`). The history published here was scanned in full and is clean.
 - Finding no issues does not prove the project is safe; it only means the checks above found nothing.
