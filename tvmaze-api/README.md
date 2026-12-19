@@ -2,7 +2,9 @@
 
 A small web app with its own REST API. It connects to the public [TVmaze API](https://www.tvmaze.com/api), looks up a TV series by name and shows its details and full episode list.
 
-![Series Finder showing a series and its episodes](docs/screenshot.png)
+![Series Finder: search and series info card](docs/screenshot.png)
+
+![Series Finder: episode list for season 1](docs/screenshot-episodes.png)
 
 ## Purpose
 
