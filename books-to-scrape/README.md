@@ -2,7 +2,9 @@
 
 A Python pipeline that scrapes all 1,000 books from [books.toscrape.com](https://books.toscrape.com), stores them in a [Supabase](https://supabase.com) (PostgreSQL) database, tracks their prices over time and presents them in a searchable Streamlit web app.
 
-![Book search app with filters, results table and price chart](docs/screenshot.png)
+![Book search app: all categories, filtered by price and rating](docs/screenshot.png)
+
+![Book search app: one category with key figures, table and chart](docs/screenshot-filtered.png)
 
 ## Purpose
 

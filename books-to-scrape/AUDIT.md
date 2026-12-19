@@ -40,6 +40,7 @@ No secrets were found in the files or the history: `.env` is git-ignored and was
 
 - Supabase security advisor: the ERROR `rls_disabled_in_public` is **gone** ✔. One INFO note remains: `connection_test` has RLS but no policy. This is intentional, since only the secret key should use that table.
 - Access test with the public (anon) role, inside a transaction that was rolled back: it can **read** all 1,000 books ✔ and can **update 0 rows** ✔.
+- End-to-end check: after RLS was enabled, I ran the search app on my laptop with the **public** key. It loaded the books, and the filters, table and chart worked (see the screenshots in the README) ✔
 - Secrets in the working tree and the full history: **none**. The only pattern hit is the word `sb_secret_...` in the explanatory comment in `.env.example`; I checked it by hand, and it is a description, not a key.
 - Personal email in commit metadata: **0 commits** (was 7) ✔
 - `.gitignore` check: `.env`, `.venv/`, `__pycache__/` and `.DS_Store` are ignored ✔
@@ -48,7 +49,7 @@ No secrets were found in the files or the history: `.env` is git-ignored and was
 ## Remaining limitations
 
 - The local `.env` from my previous laptop could not be inspected. The key in it was never committed, so it was not rotated. If a key ever leaves my machine, I will rotate it in Supabase.
-- The audit does not execute code. The scraper and the app were run by me on my own laptop.
+- The audit does not execute code. The scraper scripts (`load_books.py`, `skimmer.py`) were not run again after RLS was enabled, because the data was already stored. Running them now requires the secret key in `.env`, as described in the README.
 - `requirements.txt` does not pin versions, so a future library update could break the setup.
 - Free Supabase projects pause after a period of inactivity. If the app cannot connect, the project has to be restored in the Supabase dashboard.
 - Finding no issues does not prove the project is safe; it only means the checks above found nothing.
