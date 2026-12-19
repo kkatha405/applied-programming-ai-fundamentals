@@ -62,8 +62,6 @@ To test only the TVmaze client from the command line: `python tvmaze.py` (prints
 
 ## Learning
 
-> *Draft. Katharina, please check and rewrite this in your own words.*
-
 - **Building my own API on top of someone else's:** with FastAPI, a Python function becomes an endpoint with a decorator. Path and query parameters (`season`, `q`) are validated automatically, and `/docs` comes for free.
 - **Challenge: TVmaze has no "episodes by name" endpoint.** Episodes can only be requested by show ID. I split the work into two steps (name → ID → episodes) and kept them in a separate module, `tvmaze.py`, which I could test on its own before building the web app.
 - **Challenge: messy data.** Summaries contain HTML tags (`<p>`, `<b>`), and some fields are missing for some shows (no network, no image, no rating). I strip the tags with a regular expression, and I use `.get()` with defaults so that missing fields do not crash the API. In the interface, every value from the API is escaped before it is shown.

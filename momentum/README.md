@@ -76,12 +76,9 @@ The redirect URI depends on the extension ID, which changes if the folder is loa
 
 ## Learning
 
-> *Draft. Katharina, please check and rewrite this in your own words.*
-
-- **How a Chrome extension is put together:** a Manifest V3 file can override the new-tab page, and permissions (`identity`, host permissions) have to be requested explicitly.
-- **Challenge: signing in to Spotify without exposing a secret.** A normal OAuth flow needs a client secret, which must never sit in browser code. I solved it with the *PKCE* flow: the extension creates a random verifier, sends its SHA-256 hash to Spotify, and later proves it owns the verifier. That way no secret is needed at all.
-- **Challenge: a timer that survives closing the tab.** Counting down every second inside the page stops when the tab closes. Instead, the timer stores the moment it *ends* (`endAt`) and calculates the remaining time from the clock. Every tab shows the same timer.
-- **Working with Git branches and pull requests:** features were built on the `neuer-tab-features` branch and merged through two pull requests.
+- **What a browser extension is, and why it is useful.** Before this project I did not know what a Chrome extension really is. Building one showed me how useful it can be to adapt my own tools: the new tab now helps me structure my day, remember tasks and deadlines, and get less distracted, because I decide what I see first when I open the browser.
+- **Challenge: signing in to Spotify without exposing a secret.** A normal OAuth sign-in needs a client secret, but a secret must never sit in browser code, where anyone can read it. The solution was the *PKCE* flow: the extension creates a random verifier, sends only its SHA-256 hash to Spotify, and later proves that it owns the verifier. This way no secret is needed at all.
+- **Challenge: a timer that keeps running when the tab is closed.** My first idea, counting down every second inside the page, stops as soon as the tab closes. Instead, the timer stores the moment it *ends* (`endAt`) and calculates the remaining time from the clock. As a bonus, every open tab shows the same timer.
 
 ## Limitations and assistance
 

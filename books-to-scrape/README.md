@@ -84,12 +84,11 @@ For a quick test without the database: `python scraper.py` prints the first 10 b
 
 ## Learning
 
-> *Draft. Katharina, please check and rewrite this in your own words.*
-
+- **What web scraping is, and where its limits are.** I learned how a scraper reads a website like a browser does, and also where the ethical and practical boundaries are: only scrape sites that allow it (books.toscrape.com was made for practice), respect the site's terms and `robots.txt`, avoid overloading the server (hence the pause after every request), and be careful with personal data. Scraping is also fragile, because a small change in the site's HTML can break the selectors.
 - **Reading HTML like a scraper:** finding the right CSS selectors in the browser's developer tools, following pagination, and turning relative links into absolute ones.
-- **Challenge: the scrape time was not updated.** `scraped_at` has the database default `now()`, but that default only applies when a row is *inserted*, not when an upsert *updates* an existing book. I found this when re-running the loader, and I now set the timestamp in Python before writing.
+- **Challenge: the scrape time was not updated.** `scraped_at` has the database default `now()`, but that default only applies when a row is *inserted*, not when an upsert *updates* an existing book. The fix was to set the timestamp in Python before writing.
 - **Challenge: the app only showed 1,000 rows.** Supabase returns at most 1,000 rows per request. The app therefore loads the table page by page with `.range(start, end)` until a page comes back incomplete, and it caches the result for 10 minutes so that filtering stays fast.
-- **Keeping secrets out of Git:** credentials live in `.env`, which is git-ignored, with `.env.example` as a template. The audit also showed that a hidden key is not enough: without Row Level Security, the public key could have changed the data, so I added read-only policies.
+- **What secrets are and why they matter.** This project taught me what secrets (API keys) are and how important they are for the security of anything I build. They belong in a git-ignored `.env` file, with `.env.example` as a template. The audit showed me that hiding the key is not enough on its own: without Row Level Security, the public key could have changed the data, so I added read-only policies.
 
 ## Limitations and assistance
 
